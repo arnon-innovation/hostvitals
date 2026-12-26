@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Magnifier Agent API
+  title: Hostvitals Agent API
   version: 1.0.0-draft.1
   license:
     name: Apache 2.0
@@ -130,66 +130,66 @@ paths:
             text/plain:
               schema: { type: string }
               example: |
-                # HELP magnifier_info Server and agent details.
-                # TYPE magnifier_info gauge
-                magnifier_info{hostname="web-1",os="Ubuntu 24.04.3 LTS",kernel="6.8.0-117-generic",architecture="arm64",agent_version="0.1.0"} 1
-                # HELP magnifier_uptime_seconds Time since the server started.
-                # TYPE magnifier_uptime_seconds gauge
-                magnifier_uptime_seconds 250516
-                # HELP magnifier_cpu_used_ratio CPU in use across all cores, from 0 to 1.
-                # TYPE magnifier_cpu_used_ratio gauge
-                magnifier_cpu_used_ratio 0.18
-                # HELP magnifier_cpu_cores Number of CPU cores.
-                # TYPE magnifier_cpu_cores gauge
-                magnifier_cpu_cores 4
-                # HELP magnifier_memory_size_bytes Total memory.
-                # TYPE magnifier_memory_size_bytes gauge
-                magnifier_memory_size_bytes 8000000000
-                # HELP magnifier_memory_available_bytes Memory available to programs.
-                # TYPE magnifier_memory_available_bytes gauge
-                magnifier_memory_available_bytes 5000000000
-                # HELP magnifier_memory_used_ratio Memory in use, from 0 to 1.
-                # TYPE magnifier_memory_used_ratio gauge
-                magnifier_memory_used_ratio 0.375
-                # HELP magnifier_swap_size_bytes Total swap.
-                # TYPE magnifier_swap_size_bytes gauge
-                magnifier_swap_size_bytes 0
-                # HELP magnifier_swap_used_bytes Swap in use.
-                # TYPE magnifier_swap_used_bytes gauge
-                magnifier_swap_used_bytes 0
-                # HELP magnifier_load1 Load average over 1 minute.
-                # TYPE magnifier_load1 gauge
-                magnifier_load1 0.54
-                # HELP magnifier_load5 Load average over 5 minutes.
-                # TYPE magnifier_load5 gauge
-                magnifier_load5 0.63
-                # HELP magnifier_load15 Load average over 15 minutes.
-                # TYPE magnifier_load15 gauge
-                magnifier_load15 0.92
-                # HELP magnifier_disk_size_bytes Filesystem size.
-                # TYPE magnifier_disk_size_bytes gauge
-                magnifier_disk_size_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 105000000000
-                # HELP magnifier_disk_used_bytes Filesystem space in use.
-                # TYPE magnifier_disk_used_bytes gauge
-                magnifier_disk_used_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 30000000000
-                # HELP magnifier_disk_available_bytes Filesystem space available to programs.
-                # TYPE magnifier_disk_available_bytes gauge
-                magnifier_disk_available_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 70000000000
-                # HELP magnifier_disk_used_ratio Filesystem space in use, from 0 to 1.
-                # TYPE magnifier_disk_used_ratio gauge
-                magnifier_disk_used_ratio{mount="/",device="/dev/vda1",filesystem="ext4"} 0.3
-                # HELP magnifier_network_receive_bytes_total Bytes received since the server started.
-                # TYPE magnifier_network_receive_bytes_total counter
-                magnifier_network_receive_bytes_total{interface="eth0"} 238059277
-                # HELP magnifier_network_transmit_bytes_total Bytes sent since the server started.
-                # TYPE magnifier_network_transmit_bytes_total counter
-                magnifier_network_transmit_bytes_total{interface="eth0"} 2791877
-                # HELP magnifier_io_read_bytes_total Bytes read from the disk since the server started.
-                # TYPE magnifier_io_read_bytes_total counter
-                magnifier_io_read_bytes_total{device="vda"} 1200000000
-                # HELP magnifier_io_write_bytes_total Bytes written to the disk since the server started.
-                # TYPE magnifier_io_write_bytes_total counter
-                magnifier_io_write_bytes_total{device="vda"} 5400000000
+                # HELP hostvitals_info Server and agent details.
+                # TYPE hostvitals_info gauge
+                hostvitals_info{hostname="web-1",os="Ubuntu 24.04.3 LTS",kernel="6.8.0-117-generic",architecture="arm64",agent_version="0.1.0"} 1
+                # HELP hostvitals_uptime_seconds Time since the server started.
+                # TYPE hostvitals_uptime_seconds gauge
+                hostvitals_uptime_seconds 250516
+                # HELP hostvitals_cpu_used_ratio CPU in use across all cores, from 0 to 1.
+                # TYPE hostvitals_cpu_used_ratio gauge
+                hostvitals_cpu_used_ratio 0.18
+                # HELP hostvitals_cpu_cores Number of CPU cores.
+                # TYPE hostvitals_cpu_cores gauge
+                hostvitals_cpu_cores 4
+                # HELP hostvitals_memory_size_bytes Total memory.
+                # TYPE hostvitals_memory_size_bytes gauge
+                hostvitals_memory_size_bytes 8000000000
+                # HELP hostvitals_memory_available_bytes Memory available to programs.
+                # TYPE hostvitals_memory_available_bytes gauge
+                hostvitals_memory_available_bytes 5000000000
+                # HELP hostvitals_memory_used_ratio Memory in use, from 0 to 1.
+                # TYPE hostvitals_memory_used_ratio gauge
+                hostvitals_memory_used_ratio 0.375
+                # HELP hostvitals_swap_size_bytes Total swap.
+                # TYPE hostvitals_swap_size_bytes gauge
+                hostvitals_swap_size_bytes 0
+                # HELP hostvitals_swap_used_bytes Swap in use.
+                # TYPE hostvitals_swap_used_bytes gauge
+                hostvitals_swap_used_bytes 0
+                # HELP hostvitals_load1 Load average over 1 minute.
+                # TYPE hostvitals_load1 gauge
+                hostvitals_load1 0.54
+                # HELP hostvitals_load5 Load average over 5 minutes.
+                # TYPE hostvitals_load5 gauge
+                hostvitals_load5 0.63
+                # HELP hostvitals_load15 Load average over 15 minutes.
+                # TYPE hostvitals_load15 gauge
+                hostvitals_load15 0.92
+                # HELP hostvitals_disk_size_bytes Filesystem size.
+                # TYPE hostvitals_disk_size_bytes gauge
+                hostvitals_disk_size_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 105000000000
+                # HELP hostvitals_disk_used_bytes Filesystem space in use.
+                # TYPE hostvitals_disk_used_bytes gauge
+                hostvitals_disk_used_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 30000000000
+                # HELP hostvitals_disk_available_bytes Filesystem space available to programs.
+                # TYPE hostvitals_disk_available_bytes gauge
+                hostvitals_disk_available_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 70000000000
+                # HELP hostvitals_disk_used_ratio Filesystem space in use, from 0 to 1.
+                # TYPE hostvitals_disk_used_ratio gauge
+                hostvitals_disk_used_ratio{mount="/",device="/dev/vda1",filesystem="ext4"} 0.3
+                # HELP hostvitals_network_receive_bytes_total Bytes received since the server started.
+                # TYPE hostvitals_network_receive_bytes_total counter
+                hostvitals_network_receive_bytes_total{interface="eth0"} 238059277
+                # HELP hostvitals_network_transmit_bytes_total Bytes sent since the server started.
+                # TYPE hostvitals_network_transmit_bytes_total counter
+                hostvitals_network_transmit_bytes_total{interface="eth0"} 2791877
+                # HELP hostvitals_io_read_bytes_total Bytes read from the disk since the server started.
+                # TYPE hostvitals_io_read_bytes_total counter
+                hostvitals_io_read_bytes_total{device="vda"} 1200000000
+                # HELP hostvitals_io_write_bytes_total Bytes written to the disk since the server started.
+                # TYPE hostvitals_io_write_bytes_total counter
+                hostvitals_io_write_bytes_total{device="vda"} 5400000000
         "401": { $ref: "#/components/responses/Unauthorized" }
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { $ref: "#/components/responses/Internal" }

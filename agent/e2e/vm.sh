@@ -10,9 +10,9 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 cp "$release" vm-check.sh "$work/"
 
-docker build -q --platform linux/amd64 --build-arg BASE=debian:13 -t magnifier-e2e:debian-13-amd64 .
-docker build -q --platform linux/amd64 -t magnifier-e2e:vm-disk -f - "$work" <<'DISK'
-FROM magnifier-e2e:debian-13-amd64
+docker build -q --platform linux/amd64 --build-arg BASE=debian:13 -t hostvitals-e2e:debian-13-amd64 .
+docker build -q --platform linux/amd64 -t hostvitals-e2e:vm-disk -f - "$work" <<'DISK'
+FROM hostvitals-e2e:debian-13-amd64
 RUN apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends linux-image-amd64 initramfs-tools >/dev/null
 COPY . /root/
 RUN chmod +x /root/vm-check.sh \
@@ -21,15 +21,15 @@ RUN chmod +x /root/vm-check.sh \
  && sed -i 's/^After=.*/After=network.target/' /etc/systemd/system/vm-check.service \
  && ln -s /etc/systemd/system/vm-check.service /etc/systemd/system/multi-user.target.wants/
 DISK
-docker build -q -t magnifier-e2e:vm-host - <<'HOST'
-FROM --platform=linux/amd64 magnifier-e2e:vm-disk AS disk
+docker build -q -t hostvitals-e2e:vm-host - <<'HOST'
+FROM --platform=linux/amd64 hostvitals-e2e:vm-disk AS disk
 FROM --platform=$BUILDPLATFORM debian:13
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends qemu-system-x86 e2fsprogs >/dev/null
 COPY --from=disk / /disk
 RUN truncate -s 3G /disk.img && mke2fs -q -t ext4 -d /disk /disk.img && cp /disk/boot/vmlinuz-* /vmlinuz && cp /disk/boot/initrd.img-* /initrd && rm -rf /disk
 HOST
 
-docker run --rm magnifier-e2e:vm-host timeout 900 qemu-system-x86_64 -m 1024 -smp 2 -nographic \
+docker run --rm hostvitals-e2e:vm-host timeout 900 qemu-system-x86_64 -m 1024 -smp 2 -nographic \
 	-kernel /vmlinuz -initrd /initrd -append "root=/dev/vda rw console=ttyS0 quiet" \
 	-drive file=/disk.img,format=raw,if=virtio -nic user,model=virtio | tr -d '\r' | grep --line-buffered '^.*VM ' | sed 's/^.*VM /VM /' | tee "$work/log"
 

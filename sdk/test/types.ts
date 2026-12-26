@@ -1,8 +1,8 @@
 // Compiled, never run. Each line under @ts-expect-error must be a mistake, or the build fails.
 
-import { type Group, MagnifierClient, type Snapshot } from "magnifier-sdk";
+import { type Group, HostvitalsClient, type Snapshot } from "hostvitals-sdk";
 
-const server = new MagnifierClient({ url: "https://web-1.example.com:9443", token: process.env.MAGNIFIER_TOKEN });
+const server = new HostvitalsClient({ url: "https://web-1.example.com:9443", token: process.env.HOSTVITALS_TOKEN });
 
 const all: Snapshot = await server.snapshot();
 const cores: number | null = all.cpu.cores;
@@ -31,6 +31,6 @@ for await (const reading of server.watch({ intervalMs: 10_000 })) reading.networ
 
 const groups: Group[] = ["cpu", "memory", "load", "disks", "network", "io"];
 // @ts-expect-error certificate checks cannot be turned off
-new MagnifierClient({ url: "https://x", token: "x", rejectUnauthorized: false });
+new HostvitalsClient({ url: "https://x", token: "x", rejectUnauthorized: false });
 
 export { cores, groups, mounts };

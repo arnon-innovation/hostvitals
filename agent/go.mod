@@ -1,3 +1,3 @@
-module magnifier/agent
+module hostvitals/agent
 
 go 1.27

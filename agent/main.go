@@ -1,4 +1,4 @@
-// Command magnifier-agent reports the state of a Linux server over HTTP.
+// Command hostvitals-agent reports the state of a Linux server over HTTP.
 // It only reads. It runs no other program and sends nothing on its own.
 package main
 
@@ -20,9 +20,9 @@ import (
 	"syscall"
 	"time"
 
-	"magnifier/agent/api"
-	"magnifier/agent/collect"
-	"magnifier/agent/config"
+	"hostvitals/agent/api"
+	"hostvitals/agent/collect"
+	"hostvitals/agent/config"
 )
 
 // version is set when a release is built.
@@ -40,10 +40,10 @@ func main() {
 	case errors.Is(err, flag.ErrHelp):
 		return
 	case err != nil:
-		fmt.Fprintln(os.Stderr, "magnifier-agent:", err)
+		fmt.Fprintln(os.Stderr, "hostvitals-agent:", err)
 		os.Exit(exitBadConfig)
 	case settings.Version:
-		fmt.Printf("magnifier-agent %s linux/%s\n", version, runtime.GOARCH)
+		fmt.Printf("hostvitals-agent %s linux/%s\n", version, runtime.GOARCH)
 		return
 	case settings.NewToken:
 		fmt.Println(newToken())
@@ -54,7 +54,7 @@ func main() {
 	}
 
 	if err := run(settings); err != nil {
-		log.Fatalln("magnifier-agent:", err)
+		log.Fatalln("hostvitals-agent:", err)
 	}
 }
 
@@ -90,7 +90,7 @@ func run(settings config.Config) error {
 	server := newServer(handler)
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
-	log.Printf("magnifier-agent %s listening on %s://%s", version, scheme, listener.Addr())
+	log.Printf("hostvitals-agent %s listening on %s://%s", version, scheme, listener.Addr())
 
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, syscall.SIGHUP, syscall.SIGTERM, syscall.SIGINT)

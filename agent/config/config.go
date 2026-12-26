@@ -19,8 +19,8 @@ import (
 )
 
 const (
-	defaultFile   = "/etc/magnifier-agent/config"
-	defaultTokens = "/etc/magnifier-agent/tokens"
+	defaultFile   = "/etc/hostvitals-agent/config"
+	defaultTokens = "/etc/hostvitals-agent/tokens"
 	defaultListen = "127.0.0.1:9443"
 
 	maxTokens = 2
@@ -43,7 +43,7 @@ func Load(args []string, output io.Writer) (Config, error) {
 	var c Config
 	var file, tokensFile, certFile, keyFile string
 
-	flags := flag.NewFlagSet("magnifier-agent", flag.ContinueOnError)
+	flags := flag.NewFlagSet("hostvitals-agent", flag.ContinueOnError)
 	flags.SetOutput(output)
 	flags.StringVar(&file, "config", defaultFile, "configuration `file`")
 	flags.StringVar(&c.Listen, "listen", defaultListen, "IP `address:port` to listen on")
@@ -183,13 +183,13 @@ func readTokens(path string) ([]string, error) {
 			continue
 		}
 		if len(line) < minTokenLength || strings.ContainsFunc(line, func(r rune) bool { return r <= ' ' || r > '~' }) {
-			return nil, fmt.Errorf("%s:%d: not a valid token. Create one with: magnifier-agent --new-token", path, number)
+			return nil, fmt.Errorf("%s:%d: not a valid token. Create one with: hostvitals-agent --new-token", path, number)
 		}
 		tokens = append(tokens, line)
 	}
 	switch {
 	case len(tokens) == 0:
-		return nil, fmt.Errorf("tokens: %s has no token. Create one with: magnifier-agent --new-token", path)
+		return nil, fmt.Errorf("tokens: %s has no token. Create one with: hostvitals-agent --new-token", path)
 	case len(tokens) > maxTokens:
 		return nil, fmt.Errorf("tokens: %s has %d tokens. The most is %d", path, len(tokens), maxTokens)
 	}

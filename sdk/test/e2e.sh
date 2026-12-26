@@ -24,7 +24,7 @@ for version; do
 		echo "Installed: $(ls node_modules)"
 		cp /repo/sdk/test/agent.e2e.js .
 		node --version
-		AGENT=/agent/magnifier-agent EXAMPLES=/repo/sdk/examples node --test --test-force-exit agent.e2e.js
+		AGENT=/agent/hostvitals-agent EXAMPLES=/repo/sdk/examples node --test --test-force-exit agent.e2e.js
 		cd /repo/sdk
 		node --test --test-timeout=20000 --test-force-exit "test/*.test.js"'
 done

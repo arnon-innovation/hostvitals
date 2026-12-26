@@ -3,3 +3,4 @@ agent/dist/
 sdk/dist/
 sdk/LICENSE
 sdk/.e2e/
+*.tgz

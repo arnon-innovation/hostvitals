@@ -1,8 +1,8 @@
-import { ApiError, AuthError, ConnectionError, MagnifierClient, TimeoutError } from "magnifier-sdk";
+import { ApiError, AuthError, ConnectionError, HostvitalsClient, TimeoutError } from "hostvitals-sdk";
 
-const server = new MagnifierClient({
+const server = new HostvitalsClient({
   url: "https://web-1.example.com:9443",
-  token: process.env.MAGNIFIER_TOKEN,
+  token: process.env.HOSTVITALS_TOKEN,
 });
 
 try {

@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"magnifier/agent/collect"
+	"hostvitals/agent/collect"
 )
 
 // sample is one line. A nil value is left out.
@@ -26,10 +26,10 @@ func prometheus(info collect.Info, s collect.Snapshot) []byte {
 				continue
 			}
 			if !started {
-				fmt.Fprintf(&out, "# HELP magnifier_%s %s\n# TYPE magnifier_%s %s\n", name, help, name, kind)
+				fmt.Fprintf(&out, "# HELP hostvitals_%s %s\n# TYPE hostvitals_%s %s\n", name, help, name, kind)
 				started = true
 			}
-			fmt.Fprintf(&out, "magnifier_%s%s %s\n", name, sample.labels, value)
+			fmt.Fprintf(&out, "hostvitals_%s%s %s\n", name, sample.labels, value)
 		}
 	}
 	gauge := func(name, help string, value any) { write(name, "gauge", help, sample{value: value}) }

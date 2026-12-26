@@ -21,7 +21,7 @@ const docker = async (...args) => (await run("docker", args, { maxBuffer: 1e8 })
 const here = fileURLToPath(new URL(".", import.meta.url));
 const dist = fileURLToPath(new URL("../dist/", import.meta.url));
 
-const network = "magnifier-e2e";
+const network = "hostvitals-e2e";
 const nodeImage = "node:24-alpine";
 const helper = (...args) => ["-v", `${here}helper.js:/helper.mjs:ro`, nodeImage, "node", "/helper.mjs", ...args];
 
@@ -36,7 +36,7 @@ before(async () => {
   await docker("network", "create", network).catch(() => {});
   await docker("rm", "-f", `${network}-traffic`).catch(() => {});
   for (const { base, arch, id } of systems) {
-    await docker("build", "-q", "--platform", `linux/${arch}`, "--build-arg", `BASE=${base}`, "-t", `magnifier-e2e:${id}`, here);
+    await docker("build", "-q", "--platform", `linux/${arch}`, "--build-arg", `BASE=${base}`, "-t", `hostvitals-e2e:${id}`, here);
   }
   await docker("run", "-d", "--name", `${network}-traffic`, "--network", network, ...helper("traffic"));
 });
@@ -50,8 +50,8 @@ describe("agent", { concurrency: 2 }, () => {
     // Emulated systemd 257 cannot start any service. vm.sh covers this system instead.
     const skip = base === "debian:13" && arch !== native && "run agent/e2e/vm.sh for this system";
     test(id, { timeout: 900_000, skip }, async (t) => {
-      const box = `magnifier-e2e-${id}`;
-      const image = `magnifier-e2e:${id}`;
+      const box = `hostvitals-e2e-${id}`;
+      const image = `hostvitals-e2e:${id}`;
       const sh = async (script) => (await docker("exec", box, "sh", "-c", script));
       const fails = (script) => assert.rejects(sh(script), undefined, `should fail: ${script}`);
       const until = async (what, check, seconds = arch === native ? 40 : 200) => {
@@ -72,7 +72,7 @@ describe("agent", { concurrency: 2 }, () => {
           };
         });
       const ready = () => until("the agent to answer", async () => (await curl("/healthz", { auth: "" })).status === 200);
-      const pid = () => sh("systemctl show -p MainPID --value magnifier-agent");
+      const pid = () => sh("systemctl show -p MainPID --value hostvitals-agent");
 
       await docker("rm", "-f", box).catch(() => {});
       await docker("run", "-d", "--name", box, "--platform", `linux/${arch}`, "--network", network,
@@ -86,15 +86,15 @@ describe("agent", { concurrency: 2 }, () => {
         const archive = readdirSync(dist).find((name) => name.endsWith(`linux-${arch}.tar.gz`));
         assert.ok(archive, "build a release first");
         await docker("cp", "-q", dist + archive, `${box}:/root/`);
-        await sh("cd /root && tar xzf *.tar.gz && touch /tmp/before && sleep 0.1 && ./magnifier-agent-*/install.sh");
+        await sh("cd /root && tar xzf *.tar.gz && touch /tmp/before && sleep 0.1 && ./hostvitals-agent-*/install.sh");
         await ready();
 
         const changed = (await sh("find / -xdev -cnewer /tmp/before ! -type d")).split("\n");
-        assert.ok(changed.includes("/etc/magnifier-agent/config"));
-        const expected = /^\/etc\/(magnifier-agent\/(config|tokens)|systemd\/system\/magnifier-agent\.service|(passwd|group|shadow|gshadow)-?)$|^\/usr\/local\/bin\/magnifier-agent$|^\/etc\/systemd\/system\/multi-user\.target\.wants\/magnifier-agent\.service$|^\/var\/log\/|^\/var\/lib\/systemd\/|^\/etc\/\.pwd\.lock$/;
+        assert.ok(changed.includes("/etc/hostvitals-agent/config"));
+        const expected = /^\/etc\/(hostvitals-agent\/(config|tokens)|systemd\/system\/hostvitals-agent\.service|(passwd|group|shadow|gshadow)-?)$|^\/usr\/local\/bin\/hostvitals-agent$|^\/etc\/systemd\/system\/multi-user\.target\.wants\/hostvitals-agent\.service$|^\/var\/log\/|^\/var\/lib\/systemd\/|^\/etc\/\.pwd\.lock$/;
         assert.deepEqual(changed.filter((path) => !expected.test(path)), []);
 
-        token = await sh("cat /etc/magnifier-agent/tokens");
+        token = await sh("cat /etc/hostvitals-agent/tokens");
         assert.match(token, /^[\w-]{43}$/);
         assert.ok(!tokensSeen.has(token), "two installs made the same token");
         tokensSeen.add(token);
@@ -185,65 +185,65 @@ describe("agent", { concurrency: 2 }, () => {
       });
 
       await t.test("A8 S5: runs as its own user, which cannot change anything", async () => {
-        const status = await sh(`cat /proc/$(systemctl show -p MainPID --value magnifier-agent)/status`);
-        const uid = await sh("id -u magnifier-agent");
+        const status = await sh(`cat /proc/$(systemctl show -p MainPID --value hostvitals-agent)/status`);
+        const uid = await sh("id -u hostvitals-agent");
         assert.notEqual(uid, "0");
         assert.match(status, new RegExp(`^Uid:\\s+${uid}\\s+${uid}\\s+${uid}\\s+${uid}$`, "m"));
         assert.match(status, /^CapEff:\s+0+$/m);
         assert.match(status, /^NoNewPrivs:\s+1$/m);
-        assert.equal(await sh("stat -c '%U:%G %a' /etc/magnifier-agent/tokens"), "root:magnifier-agent 640");
-        await fails("runuser -u nobody -- cat /etc/magnifier-agent/tokens");
-        await fails("runuser -u magnifier-agent -- sh -c 'echo >> /etc/magnifier-agent/tokens'");
+        assert.equal(await sh("stat -c '%U:%G %a' /etc/hostvitals-agent/tokens"), "root:hostvitals-agent 640");
+        await fails("runuser -u nobody -- cat /etc/hostvitals-agent/tokens");
+        await fails("runuser -u hostvitals-agent -- sh -c 'echo >> /etc/hostvitals-agent/tokens'");
       });
 
       await t.test("S1 S2: other machines need TLS", async () => {
         const address = await sh("hostname -i");
-        const open = (scheme) => curl("/v1/info", { base: `${scheme}://${address}:9443`, options: "--cacert /etc/magnifier-agent/tls.crt" });
+        const open = (scheme) => curl("/v1/info", { base: `${scheme}://${address}:9443`, options: "--cacert /etc/hostvitals-agent/tls.crt" });
         await assert.rejects(open("http"), "the default must not accept other machines");
 
-        await sh("sed -i 's/^listen.*/listen = 0.0.0.0:9443/' /etc/magnifier-agent/config; systemctl restart magnifier-agent");
-        await until("the service to give up", async () => (await sh("systemctl is-active magnifier-agent || true")) === "failed");
-        assert.match(await sh("journalctl -u magnifier-agent -o cat --no-pager | tail -5"), /tls-cert and tls-key are required/);
+        await sh("sed -i 's/^listen.*/listen = 0.0.0.0:9443/' /etc/hostvitals-agent/config; systemctl restart hostvitals-agent");
+        await until("the service to give up", async () => (await sh("systemctl is-active hostvitals-agent || true")) === "failed");
+        assert.match(await sh("journalctl -u hostvitals-agent -o cat --no-pager | tail -5"), /tls-cert and tls-key are required/);
 
-        await sh("sed -i 's/^#allow-insecure/allow-insecure/' /etc/magnifier-agent/config; systemctl reset-failed magnifier-agent; systemctl restart magnifier-agent");
+        await sh("sed -i 's/^#allow-insecure/allow-insecure/' /etc/hostvitals-agent/config; systemctl reset-failed hostvitals-agent; systemctl restart hostvitals-agent");
         await ready();
         assert.equal((await open("http")).status, 200);
 
         const newCertificate = async () => {
-          const folder = await mkdtemp(join(tmpdir(), "magnifier-e2e-"));
+          const folder = await mkdtemp(join(tmpdir(), "hostvitals-e2e-"));
           await run("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "2", "-subj", "/CN=test",
             "-addext", `subjectAltName=IP:${address}`, "-keyout", `${folder}/tls.key`, "-out", `${folder}/tls.crt`]);
-          for (const name of ["tls.key", "tls.crt"]) await docker("cp", "-q", `${folder}/${name}`, `${box}:/etc/magnifier-agent/${name}`);
+          for (const name of ["tls.key", "tls.crt"]) await docker("cp", "-q", `${folder}/${name}`, `${box}:/etc/hostvitals-agent/${name}`);
           await rm(folder, { recursive: true });
-          await sh("cd /etc/magnifier-agent && chown root:magnifier-agent tls.* && chmod 640 tls.*");
+          await sh("cd /etc/hostvitals-agent && chown root:hostvitals-agent tls.* && chmod 640 tls.*");
         };
         await newCertificate();
-        await sh(`cd /etc/magnifier-agent; sed -i 's/^allow-insecure/#allow-insecure/; s/^#tls/tls/' config; systemctl restart magnifier-agent`);
+        await sh(`cd /etc/hostvitals-agent; sed -i 's/^allow-insecure/#allow-insecure/; s/^#tls/tls/' config; systemctl restart hostvitals-agent`);
         await until("TLS", async () => (await open("https")).status === 200);
         assert.notEqual((await open("http")).status, 200, "plain HTTP must not work");
         await fails(`curl -s https://${address}:9443/healthz`); // the certificate is checked
 
         const before = await pid();
         await newCertificate(); // the old one is no longer trusted
-        await sh("systemctl reload magnifier-agent");
+        await sh("systemctl reload hostvitals-agent");
         await until("the new certificate", async () => (await open("https")).status === 200);
         assert.equal(await pid(), before);
 
-        await sh("cd /etc/magnifier-agent && sed -i 's/^listen.*/listen = 127.0.0.1:9443/; s/^tls/#tls/' config && systemctl restart magnifier-agent");
+        await sh("cd /etc/hostvitals-agent && sed -i 's/^listen.*/listen = 127.0.0.1:9443/; s/^tls/#tls/' config && systemctl restart hostvitals-agent");
         await ready();
       });
 
       await t.test("S4 A9: tokens change without stopping, and a bad file changes nothing", async () => {
         const before = await pid();
-        const next = await sh("magnifier-agent --new-token | tee -a /etc/magnifier-agent/tokens && systemctl reload magnifier-agent");
+        const next = await sh("hostvitals-agent --new-token | tee -a /etc/hostvitals-agent/tokens && systemctl reload hostvitals-agent");
         await until("the new token", async () => (await curl("/v1/info", { auth: next })).status === 200);
         assert.equal((await curl("/v1/info")).status, 200, "the old token must still work");
 
-        await sh("cp -a /etc/magnifier-agent/tokens /root/good; echo short >> /etc/magnifier-agent/tokens");
-        await fails("systemctl reload magnifier-agent");
+        await sh("cp -a /etc/hostvitals-agent/tokens /root/good; echo short >> /etc/hostvitals-agent/tokens");
+        await fails("systemctl reload hostvitals-agent");
         assert.equal((await curl("/v1/info", { auth: next })).status, 200);
 
-        await sh(`cat /root/good > /etc/magnifier-agent/tokens; sed -i 1d /etc/magnifier-agent/tokens; systemctl reload magnifier-agent`);
+        await sh(`cat /root/good > /etc/hostvitals-agent/tokens; sed -i 1d /etc/hostvitals-agent/tokens; systemctl reload hostvitals-agent`);
         await until("the old token to stop", async () => (await curl("/v1/info")).status === 401);
         assert.equal((await curl("/v1/info", { auth: next })).status, 200);
         assert.equal(await pid(), before, "the agent must not restart");
@@ -257,7 +257,7 @@ describe("agent", { concurrency: 2 }, () => {
         await until("a restart", async () => ![first, "0"].includes(await pid()));
         await ready();
 
-        await sh("/root/magnifier-agent-*/install.sh");
+        await sh("/root/hostvitals-agent-*/install.sh");
         assert.equal((await curl("/v1/info")).status, 200, "an update must keep the token");
 
         await docker("restart", "-t", "20", box);
@@ -275,10 +275,10 @@ describe("agent", { concurrency: 2 }, () => {
           for (let i = 0; i < 10; i++) {
             assert.equal((await curl("/v1/snapshot")).status, 200);
             // Remote port of every connection that is not to the agent's own port.
-            const sockets = await sh(`cat /proc/$(systemctl show -p MainPID --value magnifier-agent)/net/tcp*`);
+            const sockets = await sh(`cat /proc/$(systemctl show -p MainPID --value hostvitals-agent)/net/tcp*`);
             for (const line of sockets.split("\n").filter((line) => /^\s*\d+:/.test(line))) {
               const [, local, remote, , , , , uid] = line.trim().split(/\s+/);
-              if (uid === (await sh("id -u magnifier-agent")) && !local.endsWith(":24E3")) connections.add(remote);
+              if (uid === (await sh("id -u hostvitals-agent")) && !local.endsWith(":24E3")) connections.add(remote);
             }
             await sleep(5000);
           }
@@ -293,27 +293,27 @@ describe("agent", { concurrency: 2 }, () => {
 
       await t.test("S5: no token in the log", async () => {
         const log = await sh("journalctl --no-pager");
-        assert.match(log, /magnifier-agent .* listening on/);
+        assert.match(log, /hostvitals-agent .* listening on/);
         for (const secret of tokensSeen) assert.ok(!log.includes(secret));
       });
 
       await t.test("uninstalls", async () => {
-        await sh("/root/magnifier-agent-*/install.sh --uninstall");
-        await fails("systemctl cat magnifier-agent");
-        await fails("test -e /usr/local/bin/magnifier-agent");
-        await sh("test -s /etc/magnifier-agent/tokens");
+        await sh("/root/hostvitals-agent-*/install.sh --uninstall");
+        await fails("systemctl cat hostvitals-agent");
+        await fails("test -e /usr/local/bin/hostvitals-agent");
+        await sh("test -s /etc/hostvitals-agent/tokens");
       });
     });
   }
 });
 
 test("A3 S9: works with no shell, no other files and no network", async (t) => {
-  const box = "magnifier-e2e-scratch";
+  const box = "hostvitals-e2e-scratch";
   const archive = readdirSync(dist).find((name) => name.endsWith(`linux-${native}.tar.gz`));
   const token = "e2e-token-that-is-only-for-this-test-0000000";
   const { stdout: context } = await run("sh", ["-c", `
     d=$(mktemp -d) && tar xzf '${dist}${archive}' -C "$d" --strip-components 1 && printf '%s' '${token}' > "$d/tokens" && chmod 600 "$d/tokens" &&
-    printf 'FROM scratch\\nCOPY magnifier-agent tokens /\\nENTRYPOINT ["/magnifier-agent", "--tokens", "/tokens"]\\n' > "$d/Dockerfile" && echo "$d"`]);
+    printf 'FROM scratch\\nCOPY hostvitals-agent tokens /\\nENTRYPOINT ["/hostvitals-agent", "--tokens", "/tokens"]\\n' > "$d/Dockerfile" && echo "$d"`]);
   await docker("build", "-q", "-t", box, context.trim());
   await docker("rm", "-f", box).catch(() => {});
   await docker("run", "-d", "--name", box, "--network", "none", "--read-only", "--cap-drop", "ALL", box);
@@ -327,6 +327,6 @@ test("A3 S9: works with no shell, no other files and no network", async (t) => {
 });
 
 test("S8: the checksums are signed and match", async () => {
-  const { stdout } = await run("sh", ["-c", `cd '${dist}' && shasum -a 256 -c SHA256SUMS && ssh-keygen -Y check-novalidate -n magnifier-agent -s SHA256SUMS.sig < SHA256SUMS`]);
-  assert.match(stdout, /Good "magnifier-agent" signature/);
+  const { stdout } = await run("sh", ["-c", `cd '${dist}' && shasum -a 256 -c SHA256SUMS && ssh-keygen -Y check-novalidate -n hostvitals-agent -s SHA256SUMS.sig < SHA256SUMS`]);
+  assert.match(stdout, /Good "hostvitals-agent" signature/);
 });

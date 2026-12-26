@@ -42,9 +42,9 @@ export function toPrometheus(info, { cpu, memory, load, disks, network, io }) {
 function metric(name, type, help, samples) {
   const lines = samples
     .filter(([, value]) => value !== null)
-    .map(([labels, value]) => `magnifier_${name}${formatLabels(labels)} ${value}\n`);
+    .map(([labels, value]) => `hostvitals_${name}${formatLabels(labels)} ${value}\n`);
   if (lines.length === 0) return "";
-  return `# HELP magnifier_${name} ${help}\n# TYPE magnifier_${name} ${type}\n${lines.join("")}`;
+  return `# HELP hostvitals_${name} ${help}\n# TYPE hostvitals_${name} ${type}\n${lines.join("")}`;
 }
 
 function formatLabels(labels) {

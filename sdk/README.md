@@ -1,19 +1,21 @@
-# Magnifier SDK
+# Hostvitals SDK
 
-Read the state of your Linux servers from Node.js. Each server runs the [Magnifier agent](../agent/README.md).
+Read the state of your Linux servers from Node.js. Each server runs the [Hostvitals agent](../agent/README.md).
 
-Requires Node.js 24 or later. It has no other dependencies. "magnifier-sdk" is a working name, and the package has not been published.
+Requires Node.js 24 or later. It has no other dependencies.
+
+New here? [Get started](../docs/get-started.md) installs the agent and reads the first values in about 5 minutes.
 
 Use it on a server only. In a browser, visitors could see the token.
 
 ## Read once
 
 ```ts
-import { MagnifierClient } from "magnifier-sdk";
+import { HostvitalsClient } from "hostvitals-sdk";
 
-const server = new MagnifierClient({
+const server = new HostvitalsClient({
   url: "https://web-1.example.com:9443",
-  token: process.env.MAGNIFIER_TOKEN,
+  token: process.env.HOSTVITALS_TOKEN,
 });
 
 const { cpu, memory } = await server.snapshot({ include: ["cpu", "memory"] });
@@ -32,11 +34,11 @@ Leave out `include` to read every group: `cpu`, `memory`, `load`, `disks`, `netw
 ## Keep reading
 
 ```ts
-import { MagnifierClient } from "magnifier-sdk";
+import { HostvitalsClient } from "hostvitals-sdk";
 
-const server = new MagnifierClient({
+const server = new HostvitalsClient({
   url: "https://web-1.example.com:9443",
-  token: process.env.MAGNIFIER_TOKEN,
+  token: process.env.HOSTVITALS_TOKEN,
 });
 
 const stop = new AbortController();
@@ -58,11 +60,11 @@ If the server cannot be reached for a while, `onError` is called and watching go
 ## Handle errors
 
 ```ts
-import { ApiError, AuthError, ConnectionError, MagnifierClient, TimeoutError } from "magnifier-sdk";
+import { ApiError, AuthError, ConnectionError, HostvitalsClient, TimeoutError } from "hostvitals-sdk";
 
-const server = new MagnifierClient({
+const server = new HostvitalsClient({
   url: "https://web-1.example.com:9443",
-  token: process.env.MAGNIFIER_TOKEN,
+  token: process.env.HOSTVITALS_TOKEN,
 });
 
 try {

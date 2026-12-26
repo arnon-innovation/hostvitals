@@ -132,7 +132,7 @@ test("/metrics leaves out null values and escapes labels", async () => {
   mock.setScenario("missing-values");
   const text = await (await get("/metrics")).text();
   assert.doesNotMatch(text, /null/);
-  assert.match(text, /^magnifier_info\{architecture="arm64",agent_version="0\.1\.0"\} 1$/m);
+  assert.match(text, /^hostvitals_info\{architecture="arm64",agent_version="0\.1\.0"\} 1$/m);
 
   const info = { hostname: 'a"b\\c\nd', os: null, kernel: null, architecture: "amd64", agentVersion: "1", uptimeSeconds: 1 };
   const snapshot = await (await get("/v1/snapshot")).json();

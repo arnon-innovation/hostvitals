@@ -40,7 +40,7 @@ export interface WatchOptions<G extends Group = Group> extends SnapshotOptions<G
 }
 
 /** Reads one agent. For use on a server: in a browser, visitors could see the token. */
-export class MagnifierClient {
+export class HostvitalsClient {
   readonly #base: string;
   readonly #token: string;
   readonly #timeoutMs: number;

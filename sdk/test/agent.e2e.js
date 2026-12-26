@@ -1,5 +1,5 @@
 // Tests the installed package against the real agent. Run by e2e.sh, inside a container.
-//   AGENT      path of the magnifier-agent program
+//   AGENT      path of the hostvitals-agent program
 //   EXAMPLES   folder with the examples from the README
 
 import assert from "node:assert/strict";
@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { after, describe, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
-import { ApiError, AuthError, ConnectionError, MagnifierClient, TimeoutError } from "magnifier-sdk";
+import { ApiError, AuthError, ConnectionError, HostvitalsClient, TimeoutError } from "hostvitals-sdk";
 
 const run = promisify(execFile);
 const { AGENT, EXAMPLES } = process.env;
@@ -47,7 +47,7 @@ async function createAgent({ flags = [], scheme = "http" } = {}) {
   };
   agent.setTokens(agent.token);
   await agent.start();
-  agent.client = (options) => new MagnifierClient({ url: agent.url, token: agent.token, ...options });
+  agent.client = (options) => new HostvitalsClient({ url: agent.url, token: agent.token, ...options });
   return agent;
 }
 
@@ -86,7 +86,7 @@ describe("real agent", { concurrency: true, timeout: 60_000 }, () => {
       const source = readFileSync(join(EXAMPLES, name), "utf8").replace("https://web-1.example.com:9443", url);
       const file = join(import.meta.dirname, name);
       writeFileSync(file, source);
-      const child = spawn(process.execPath, [file], { env: { ...process.env, MAGNIFIER_TOKEN: token } });
+      const child = spawn(process.execPath, [file], { env: { ...process.env, HOSTVITALS_TOKEN: token } });
       let text = "";
       child.stdout.on("data", (chunk) => {
         text += chunk;
@@ -181,12 +181,15 @@ describe("real agent", { concurrency: true, timeout: 60_000 }, () => {
       assert.match(error.message, reason);
     }
 
+    const plain = await failure(new HostvitalsClient({ url: good.url.replace("https", "http"), token: good.token }).info());
+    assert.match(plain.message, /does not look like an agent/); // the guide explains this message
+
     // Node.js itself can be told to skip the check. The SDK must not listen to that.
     const script = `
-      import { MagnifierClient } from "magnifier-sdk";
+      import { HostvitalsClient } from "hostvitals-sdk";
       const options = { headers: { Authorization: "Bearer ${good.token}" } };
       console.log((await fetch("${good.url}/v1/info", options)).status);
-      await new MagnifierClient({ url: "${good.url}", token: "${good.token}" }).info().catch((error) => console.log(error.name));`;
+      await new HostvitalsClient({ url: "${good.url}", token: "${good.token}" }).info().catch((error) => console.log(error.name));`;
     const { stdout } = await run(process.execPath, ["--input-type=module", "-e", script], { cwd: import.meta.dirname, env: { ...process.env, NODE_TLS_REJECT_UNAUTHORIZED: "0" } });
     assert.equal(stdout, "200\nConnectionError\n");
   });

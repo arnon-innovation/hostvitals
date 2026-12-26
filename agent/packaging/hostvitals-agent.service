@@ -1,13 +1,13 @@
 [Unit]
-Description=Magnifier agent
+Description=Hostvitals agent
 Wants=network-online.target
 After=network-online.target
 
 [Service]
-User=magnifier-agent
-Group=magnifier-agent
-ExecStart=/usr/local/bin/magnifier-agent
-ExecReload=/usr/local/bin/magnifier-agent --check
+User=hostvitals-agent
+Group=hostvitals-agent
+ExecStart=/usr/local/bin/hostvitals-agent
+ExecReload=/usr/local/bin/hostvitals-agent --check
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=5

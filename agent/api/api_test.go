@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"magnifier/agent/collect"
+	"hostvitals/agent/collect"
 )
 
 const (
@@ -138,8 +138,8 @@ func TestMissingValues(t *testing.T) {
 	if body["disks"] != nil || body["io"] == nil || body["cpu"].(map[string]any)["cores"] != nil || len(body) != 7 {
 		t.Errorf("got %v", body)
 	}
-	want := "# HELP magnifier_info Server and agent details.\n# TYPE magnifier_info gauge\n" +
-		`magnifier_info{hostname="a\"b\\c\nd` + "\uFFFD" + `",architecture="arm64",agent_version="1"} 1` + "\n"
+	want := "# HELP hostvitals_info Server and agent details.\n# TYPE hostvitals_info gauge\n" +
+		`hostvitals_info{hostname="a\"b\\c\nd` + "\uFFFD" + `",architecture="arm64",agent_version="1"} 1` + "\n"
 	if got := get(s, "/metrics").Body.String(); got != want {
 		t.Errorf("got %q\nwant %q", got, want)
 	}

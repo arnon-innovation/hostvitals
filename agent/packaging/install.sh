@@ -1,10 +1,10 @@
 #!/bin/sh
-# Installs, updates or removes the Magnifier agent as a systemd service.
-# It adds one user, one program, one service and /etc/magnifier-agent.
+# Installs, updates or removes the Hostvitals agent as a systemd service.
+# It adds one user, one program, one service and /etc/hostvitals-agent.
 # It changes nothing else, including the firewall.
 set -eu
 
-name=magnifier-agent
+name=hostvitals-agent
 program=/usr/local/bin/$name
 service=/etc/systemd/system/$name.service
 settings=/etc/$name

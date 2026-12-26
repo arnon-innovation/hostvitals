@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"magnifier/agent/collect"
+	"hostvitals/agent/collect"
 )
 
 // Source provides the values to send.

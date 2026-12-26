@@ -6,7 +6,7 @@ import { createServer } from "node:http";
 import { after, before, beforeEach, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { inspect } from "node:util";
-import { AgentError, ApiError, AuthError, ConnectionError, MagnifierClient, TimeoutError } from "magnifier-sdk";
+import { AgentError, ApiError, AuthError, ConnectionError, HostvitalsClient, TimeoutError } from "hostvitals-sdk";
 import { createMockAgent } from "../../mock-agent/index.js";
 import { generate } from "../scripts/generate-types.js";
 
@@ -17,7 +17,7 @@ let client;
 
 before(async () => {
   mock = await createMockAgent({ token });
-  client = new MagnifierClient({ url: mock.url, token, timeoutMs: 300 });
+  client = new HostvitalsClient({ url: mock.url, token, timeoutMs: 300 });
 });
 after(() => mock.close());
 beforeEach(() => {
@@ -87,13 +87,13 @@ test("a path in the address is kept, for agents behind a proxy", async (t) => {
     paths.push(req.url);
     res.end("{}");
   });
-  await new MagnifierClient({ url: `${url}/web-1/`, token }).info();
-  await new MagnifierClient({ url: `${url}/web-1`, token }).snapshot({ include: ["cpu", "load"] });
+  await new HostvitalsClient({ url: `${url}/web-1/`, token }).info();
+  await new HostvitalsClient({ url: `${url}/web-1`, token }).snapshot({ include: ["cpu", "load"] });
   assert.deepEqual(paths, ["/web-1/v1/info", "/web-1/v1/snapshot?include=cpu,load"]);
 });
 
 test("wrong options are refused at once, without showing the token", () => {
-  const make = (options) => () => new MagnifierClient({ url: "https://x", token, ...options });
+  const make = (options) => () => new HostvitalsClient({ url: "https://x", token, ...options });
   assert.throws(make({ url: "web-1:9443" }), TypeError);
   assert.throws(make({ url: "ftp://web-1" }), /https/);
   assert.throws(make({ url: "https://user:pass@web-1" }), /only an address/);
@@ -118,13 +118,13 @@ test("no answer: TimeoutError after three tries", async () => {
 
 test("the timeout also covers an answer that stops half way", async (t) => {
   const { url } = await serve(t, (res) => res.write('{"half":'));
-  assert.ok((await failure(new MagnifierClient({ url, token, timeoutMs: 100 }).info())) instanceof TimeoutError);
+  assert.ok((await failure(new HostvitalsClient({ url, token, timeoutMs: 100 }).info())) instanceof TimeoutError);
 });
 
 test("the default timeout is 5 seconds", async (t) => {
   const { url, times } = await serve(t, () => {});
   const stop = new AbortController();
-  const result = failure(new MagnifierClient({ url, token }).info({ signal: stop.signal }));
+  const result = failure(new HostvitalsClient({ url, token }).info({ signal: stop.signal }));
   await sleep(5_800);
   stop.abort();
   await result;
@@ -181,16 +181,16 @@ test("Retry-After is respected", async (t) => {
   // A date, as some proxies send, and a time that is too long to wait.
   const date = await serve(t, (res, _req, count) =>
     count === 1 ? res.writeHead(503, { "Retry-After": new Date(Date.now() + 2_000).toUTCString() }).end() : res.end("{}"));
-  await new MagnifierClient({ url: date.url, token }).info();
+  await new HostvitalsClient({ url: date.url, token }).info();
   assert.ok(date.times[1] - date.times[0] > 900);
 
   const long = await serve(t, (res) => res.writeHead(429, { "Retry-After": "3600" }).end());
-  const error = await failure(new MagnifierClient({ url: long.url, token }).info());
+  const error = await failure(new HostvitalsClient({ url: long.url, token }).info());
   assert.deepEqual([error.status, error.retryAfterMs, long.times.length], [429, 3_600_000, 1]);
 });
 
 test("400 and 401 are not tried again", async () => {
-  const wrong = await failure(new MagnifierClient({ url: mock.url, token: `${token}-wrong` }).info());
+  const wrong = await failure(new HostvitalsClient({ url: mock.url, token: `${token}-wrong` }).info());
   assert.ok(wrong instanceof AuthError, String(wrong));
   assert.equal(mock.requests.length, 1);
   const bad = await failure(client.snapshot({ include: ["gpu"] }));
@@ -200,20 +200,20 @@ test("400 and 401 are not tried again", async () => {
 
 test("answers that are not from an agent", async (t) => {
   const page = await serve(t, (res) => res.end("<html>Welcome</html>"));
-  const error = await failure(new MagnifierClient({ url: page.url, token }).info());
+  const error = await failure(new HostvitalsClient({ url: page.url, token }).info());
   assert.deepEqual([error.name, error.status, error.code], ["ApiError", 200, "unknown"]);
 
   // The token must not follow a redirect to another place.
   const other = await serve(t, (res) => res.end("{}"));
   const redirect = await serve(t, (res) => res.writeHead(302, { Location: other.url }).end());
-  assert.equal((await failure(new MagnifierClient({ url: redirect.url, token }).info())).status, 302);
+  assert.equal((await failure(new HostvitalsClient({ url: redirect.url, token }).info())).status, 302);
   assert.equal(other.times.length, 0);
 });
 
 test("nobody is listening: ConnectionError says so", async () => {
   const gone = await createMockAgent({ token });
   await gone.close();
-  const error = await failure(new MagnifierClient({ url: gone.url, token }).info());
+  const error = await failure(new HostvitalsClient({ url: gone.url, token }).info());
   assert.ok(error instanceof ConnectionError);
   assert.match(error.message, /ECONNREFUSED/);
   assert.equal(error.cause.code, "ECONNREFUSED");
@@ -229,7 +229,7 @@ test("watch keeps to the interval and never overlaps", async (t) => {
     res.end("{}");
   });
   let count = 0;
-  for await (const _ of new MagnifierClient({ url, token }).watch({ intervalMs: 200 })) if (++count === 5) break;
+  for await (const _ of new HostvitalsClient({ url, token }).watch({ intervalMs: 200 })) if (++count === 5) break;
   assert.equal(most, 1);
   const gaps = times.slice(1).map((time, i) => Math.round(time - times[i]));
   // The first request also opens the connection, so it arrives a little late. A slow answer
@@ -256,7 +256,7 @@ test("watch stops when trying again would not help", async () => {
   const watch = async (watched, options) => {
     for await (const _ of watched.watch({ intervalMs: 50, onError: (error) => seen.push(error), ...options }));
   };
-  assert.ok((await failure(watch(new MagnifierClient({ url: mock.url, token: `${token}-wrong` })))) instanceof AuthError);
+  assert.ok((await failure(watch(new HostvitalsClient({ url: mock.url, token: `${token}-wrong` })))) instanceof AuthError);
   assert.equal((await failure(watch(client, { include: ["gpu"] }))).status, 400);
   assert.ok((await failure(watch(client, { intervalMs: 0 }))) instanceof RangeError);
   assert.deepEqual(seen, []);

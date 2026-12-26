@@ -1,8 +1,8 @@
-import { MagnifierClient } from "magnifier-sdk";
+import { HostvitalsClient } from "hostvitals-sdk";
 
-const server = new MagnifierClient({
+const server = new HostvitalsClient({
   url: "https://web-1.example.com:9443",
-  token: process.env.MAGNIFIER_TOKEN,
+  token: process.env.HOSTVITALS_TOKEN,
 });
 
 const { cpu, memory } = await server.snapshot({ include: ["cpu", "memory"] });
