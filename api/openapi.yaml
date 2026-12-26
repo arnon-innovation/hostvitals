@@ -1,0 +1,369 @@
+openapi: 3.1.0
+info:
+  title: Magnifier Agent API
+  version: 1.0.0-draft.1
+  license:
+    name: Apache 2.0
+    identifier: Apache-2.0
+  description: |
+    Read-only status of one Linux server.
+
+    - Sizes are bytes, times are seconds, and ratios are decimals from 0 to 1.
+    - A value the agent cannot read is `null`. It is never left out and never replaced with 0.
+    - A list that cannot be read is `null`. An empty list means there is nothing to report.
+    - Per-second values and CPU usage need two readings 5 seconds apart, so they are `null` just after start.
+    - Within `/v1`, fields and error codes may be added but not removed, renamed or given another unit.
+      Clients must ignore fields they do not know.
+
+    Any other path returns 404 `not_found`. Any method other than GET returns 405 `method_not_allowed`.
+    Both use the same error body as below.
+servers:
+  - url: http://127.0.0.1:9443
+    description: Default address. Reachable only from the server itself.
+security:
+  - bearerAuth: []
+
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: Check that the agent is running
+      security: []
+      responses:
+        "200":
+          description: The agent is running. Contains nothing about the server.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+              example: { status: ok }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+
+  /v1/info:
+    get:
+      operationId: getInfo
+      summary: Describe the server and the agent
+      responses:
+        "200":
+          description: Server and agent details.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Info" }
+              example:
+                hostname: web-1
+                os: Ubuntu 24.04.3 LTS
+                kernel: 6.8.0-117-generic
+                architecture: arm64
+                uptimeSeconds: 250516
+                agentVersion: 0.1.0
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+
+  /v1/snapshot:
+    get:
+      operationId: getSnapshot
+      summary: Read the current values
+      parameters:
+        - name: include
+          in: query
+          description: Groups to return, separated by commas. Leave it out to get every group.
+          style: form
+          explode: false
+          schema:
+            type: array
+            minItems: 1
+            items: { $ref: "#/components/schemas/Group" }
+          example: [cpu, memory]
+      responses:
+        "200":
+          description: Current values. Groups that were not requested are left out.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Snapshot" }
+              example:
+                collectedAt: "2026-12-27T03:15:00Z"
+                cpu: { usedRatio: 0.18, cores: 4 }
+                memory:
+                  totalBytes: 8000000000
+                  availableBytes: 5000000000
+                  usedRatio: 0.375
+                  swapTotalBytes: 0
+                  swapUsedBytes: 0
+                load: { avg1: 0.54, avg5: 0.63, avg15: 0.92 }
+                disks:
+                  - mount: /
+                    device: /dev/vda1
+                    filesystem: ext4
+                    totalBytes: 105000000000
+                    usedBytes: 30000000000
+                    availableBytes: 70000000000
+                    usedRatio: 0.3
+                network:
+                  - interface: eth0
+                    receiveBytesTotal: 238059277
+                    transmitBytesTotal: 2791877
+                    receiveBytesPerSecond: 5120
+                    transmitBytesPerSecond: 840
+                io:
+                  - device: vda
+                    readBytesTotal: 1200000000
+                    writeBytesTotal: 5400000000
+                    readBytesPerSecond: 0
+                    writeBytesPerSecond: 16384
+        "400": { $ref: "#/components/responses/InvalidParameter" }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+
+  /metrics:
+    get:
+      operationId: getMetrics
+      summary: Read the current values in Prometheus format
+      description: |
+        Values that are `null` in the snapshot are left out. Per-second values are not included,
+        because Prometheus works them out from the totals with `rate()`.
+      responses:
+        "200":
+          description: Prometheus text format, version 0.0.4.
+          content:
+            text/plain:
+              schema: { type: string }
+              example: |
+                # HELP magnifier_info Server and agent details.
+                # TYPE magnifier_info gauge
+                magnifier_info{hostname="web-1",os="Ubuntu 24.04.3 LTS",kernel="6.8.0-117-generic",architecture="arm64",agent_version="0.1.0"} 1
+                # HELP magnifier_uptime_seconds Time since the server started.
+                # TYPE magnifier_uptime_seconds gauge
+                magnifier_uptime_seconds 250516
+                # HELP magnifier_cpu_used_ratio CPU in use across all cores, from 0 to 1.
+                # TYPE magnifier_cpu_used_ratio gauge
+                magnifier_cpu_used_ratio 0.18
+                # HELP magnifier_cpu_cores Number of CPU cores.
+                # TYPE magnifier_cpu_cores gauge
+                magnifier_cpu_cores 4
+                # HELP magnifier_memory_size_bytes Total memory.
+                # TYPE magnifier_memory_size_bytes gauge
+                magnifier_memory_size_bytes 8000000000
+                # HELP magnifier_memory_available_bytes Memory available to programs.
+                # TYPE magnifier_memory_available_bytes gauge
+                magnifier_memory_available_bytes 5000000000
+                # HELP magnifier_memory_used_ratio Memory in use, from 0 to 1.
+                # TYPE magnifier_memory_used_ratio gauge
+                magnifier_memory_used_ratio 0.375
+                # HELP magnifier_swap_size_bytes Total swap.
+                # TYPE magnifier_swap_size_bytes gauge
+                magnifier_swap_size_bytes 0
+                # HELP magnifier_swap_used_bytes Swap in use.
+                # TYPE magnifier_swap_used_bytes gauge
+                magnifier_swap_used_bytes 0
+                # HELP magnifier_load1 Load average over 1 minute.
+                # TYPE magnifier_load1 gauge
+                magnifier_load1 0.54
+                # HELP magnifier_load5 Load average over 5 minutes.
+                # TYPE magnifier_load5 gauge
+                magnifier_load5 0.63
+                # HELP magnifier_load15 Load average over 15 minutes.
+                # TYPE magnifier_load15 gauge
+                magnifier_load15 0.92
+                # HELP magnifier_disk_size_bytes Filesystem size.
+                # TYPE magnifier_disk_size_bytes gauge
+                magnifier_disk_size_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 105000000000
+                # HELP magnifier_disk_used_bytes Filesystem space in use.
+                # TYPE magnifier_disk_used_bytes gauge
+                magnifier_disk_used_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 30000000000
+                # HELP magnifier_disk_available_bytes Filesystem space available to programs.
+                # TYPE magnifier_disk_available_bytes gauge
+                magnifier_disk_available_bytes{mount="/",device="/dev/vda1",filesystem="ext4"} 70000000000
+                # HELP magnifier_disk_used_ratio Filesystem space in use, from 0 to 1.
+                # TYPE magnifier_disk_used_ratio gauge
+                magnifier_disk_used_ratio{mount="/",device="/dev/vda1",filesystem="ext4"} 0.3
+                # HELP magnifier_network_receive_bytes_total Bytes received since the server started.
+                # TYPE magnifier_network_receive_bytes_total counter
+                magnifier_network_receive_bytes_total{interface="eth0"} 238059277
+                # HELP magnifier_network_transmit_bytes_total Bytes sent since the server started.
+                # TYPE magnifier_network_transmit_bytes_total counter
+                magnifier_network_transmit_bytes_total{interface="eth0"} 2791877
+                # HELP magnifier_io_read_bytes_total Bytes read from the disk since the server started.
+                # TYPE magnifier_io_read_bytes_total counter
+                magnifier_io_read_bytes_total{device="vda"} 1200000000
+                # HELP magnifier_io_write_bytes_total Bytes written to the disk since the server started.
+                # TYPE magnifier_io_write_bytes_total counter
+                magnifier_io_write_bytes_total{device="vda"} 5400000000
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/Internal" }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token created when the agent is installed. Never send it in the URL.
+
+  responses:
+    InvalidParameter:
+      description: The `include` parameter is empty or names an unknown group.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: invalid_parameter, message: "Unknown group in include: gpu." } }
+    Unauthorized:
+      description: The token is missing or wrong.
+      headers:
+        WWW-Authenticate:
+          required: true
+          schema: { type: string, const: Bearer }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: unauthorized, message: Missing or invalid token. } }
+    NotFound:
+      description: There is no such path. Applies to every path not listed here.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: not_found, message: No such endpoint. } }
+    MethodNotAllowed:
+      description: Only GET is supported. Applies to every path.
+      headers:
+        Allow:
+          required: true
+          schema: { type: string, const: GET }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: method_not_allowed, message: Only GET is supported. } }
+    RateLimited:
+      description: Too many requests. Wait for the number of seconds in `Retry-After`.
+      headers:
+        Retry-After:
+          required: true
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: rate_limited, message: Too many requests. } }
+    Internal:
+      description: The agent failed. The message never includes internal details.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+          example: { error: { code: internal, message: The agent failed to handle the request. } }
+
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status: { type: string, const: ok }
+
+    Info:
+      type: object
+      required: [hostname, os, kernel, architecture, uptimeSeconds, agentVersion]
+      properties:
+        hostname: { type: [string, "null"] }
+        os: { type: [string, "null"], description: Name and version of the Linux distribution. }
+        kernel: { type: [string, "null"] }
+        architecture: { type: string, description: "`amd64` or `arm64`. More may be added." }
+        uptimeSeconds: { type: [integer, "null"], minimum: 0 }
+        agentVersion: { type: string }
+
+    Group:
+      type: string
+      enum: [cpu, memory, load, disks, network, io]
+
+    Snapshot:
+      type: object
+      description: Every group is present unless `include` was used.
+      required: [collectedAt]
+      properties:
+        collectedAt: { type: string, format: date-time, description: Time of the reading in UTC. }
+        cpu: { $ref: "#/components/schemas/Cpu" }
+        memory: { $ref: "#/components/schemas/Memory" }
+        load: { $ref: "#/components/schemas/Load" }
+        disks:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/Disk" }
+        network:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/NetworkInterface" }
+        io:
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/IoDevice" }
+
+    Cpu:
+      type: object
+      required: [usedRatio, cores]
+      properties:
+        usedRatio: { $ref: "#/components/schemas/Ratio", description: Average of all cores. Idle and iowait do not count as use. }
+        cores: { type: [integer, "null"], minimum: 1 }
+
+    Memory:
+      type: object
+      required: [totalBytes, availableBytes, usedRatio, swapTotalBytes, swapUsedBytes]
+      properties:
+        totalBytes: { $ref: "#/components/schemas/Bytes" }
+        availableBytes: { $ref: "#/components/schemas/Bytes" }
+        usedRatio: { $ref: "#/components/schemas/Ratio", description: 1 - availableBytes / totalBytes. }
+        swapTotalBytes: { $ref: "#/components/schemas/Bytes" }
+        swapUsedBytes: { $ref: "#/components/schemas/Bytes" }
+
+    Load:
+      type: object
+      description: Load averages as Linux reports them, not divided by the number of cores.
+      required: [avg1, avg5, avg15]
+      properties:
+        avg1: { type: [number, "null"], minimum: 0 }
+        avg5: { type: [number, "null"], minimum: 0 }
+        avg15: { type: [number, "null"], minimum: 0 }
+
+    Disk:
+      type: object
+      description: One real filesystem. Virtual ones such as tmpfs are skipped, and each device is listed once.
+      required: [mount, device, filesystem, totalBytes, usedBytes, availableBytes, usedRatio]
+      properties:
+        mount: { type: string }
+        device: { type: string }
+        filesystem: { type: string }
+        totalBytes: { $ref: "#/components/schemas/Bytes" }
+        usedBytes: { $ref: "#/components/schemas/Bytes" }
+        availableBytes: { $ref: "#/components/schemas/Bytes" }
+        usedRatio: { $ref: "#/components/schemas/Ratio", description: usedBytes / (usedBytes + availableBytes). }
+
+    NetworkInterface:
+      type: object
+      description: One network interface. `lo` is skipped. Totals restart when the server restarts.
+      required: [interface, receiveBytesTotal, transmitBytesTotal, receiveBytesPerSecond, transmitBytesPerSecond]
+      properties:
+        interface: { type: string }
+        receiveBytesTotal: { $ref: "#/components/schemas/Bytes" }
+        transmitBytesTotal: { $ref: "#/components/schemas/Bytes" }
+        receiveBytesPerSecond: { $ref: "#/components/schemas/Rate" }
+        transmitBytesPerSecond: { $ref: "#/components/schemas/Rate" }
+
+    IoDevice:
+      type: object
+      description: One whole disk. Partitions are skipped. Totals restart when the server restarts.
+      required: [device, readBytesTotal, writeBytesTotal, readBytesPerSecond, writeBytesPerSecond]
+      properties:
+        device: { type: string }
+        readBytesTotal: { $ref: "#/components/schemas/Bytes" }
+        writeBytesTotal: { $ref: "#/components/schemas/Bytes" }
+        readBytesPerSecond: { $ref: "#/components/schemas/Rate" }
+        writeBytesPerSecond: { $ref: "#/components/schemas/Rate" }
+
+    Bytes: { type: [integer, "null"], minimum: 0 }
+    Rate: { type: [number, "null"], minimum: 0 }
+    Ratio: { type: [number, "null"], minimum: 0, maximum: 1 }
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, description: Stable name for the error. More may be added. }
+            message: { type: string, description: Text for people. May change at any time. }

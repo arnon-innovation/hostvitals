@@ -1,0 +1,43 @@
+[Unit]
+Description=Magnifier agent
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=magnifier-agent
+Group=magnifier-agent
+ExecStart=/usr/local/bin/magnifier-agent
+ExecReload=/usr/local/bin/magnifier-agent --check
+ExecReload=/bin/kill -HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+# 2 means the configuration is wrong. Trying again would not help.
+RestartPreventExitStatus=2
+
+# The agent only reads, so take away everything else.
+CapabilityBoundingSet=
+NoNewPrivileges=yes
+ProtectSystem=strict
+# Not "yes": that would hide a separate /home disk.
+ProtectHome=read-only
+PrivateDevices=yes
+ProtectClock=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectProc=invisible
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
