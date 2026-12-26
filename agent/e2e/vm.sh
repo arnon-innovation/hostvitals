@@ -22,7 +22,7 @@ RUN chmod +x /root/vm-check.sh \
  && ln -s /etc/systemd/system/vm-check.service /etc/systemd/system/multi-user.target.wants/
 DISK
 docker build -q -t magnifier-e2e:vm-host - <<'HOST'
-FROM magnifier-e2e:vm-disk AS disk
+FROM --platform=linux/amd64 magnifier-e2e:vm-disk AS disk
 FROM --platform=$BUILDPLATFORM debian:13
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends qemu-system-x86 e2fsprogs >/dev/null
 COPY --from=disk / /disk

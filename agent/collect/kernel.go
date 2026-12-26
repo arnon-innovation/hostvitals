@@ -10,6 +10,10 @@ import (
 
 const sectorBytes = 512 // /proc/diskstats always counts 512-byte sectors
 
+// discDrives are the kernel's major numbers for floppy and optical drives, which
+// many virtual machines have without using them.
+var discDrives = map[string]bool{"2": true, "11": true}
+
 func (c *Collector) readLine(path string) *string {
 	text, ok := c.readFile(path)
 	text = strings.TrimSpace(text)
@@ -166,7 +170,7 @@ func (c *Collector) readIO() []Device {
 	for line := range strings.Lines(text) {
 		fields := strings.Fields(line)
 		name := field(fields, 2)
-		if name == "" || !c.isWholeDisk(name) {
+		if name == "" || discDrives[fields[0]] || !c.isWholeDisk(name) {
 			continue
 		}
 		rows = append(rows, Device{

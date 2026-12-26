@@ -18,7 +18,7 @@ var first = map[string]string{
 	"proc/meminfo":              "MemTotal:        8000000 kB\nMemFree:          100000 kB\nMemAvailable:    5000000 kB\nSwapTotal:       1000000 kB\nSwapFree:         750000 kB\n",
 	"proc/loadavg":              "0.54 0.63 0.92 2/270 8\n",
 	"proc/net/dev":              "Inter-|   Receive  |  Transmit\n face |bytes packets errs drop fifo frame compressed multicast|bytes packets\n    lo: 999 0 0 0 0 0 0 0 999 0 0 0 0 0 0 0\n  eth0: 10000 1 0 0 0 0 0 0 2000 1 0 0 0 0 0 0\neth0:1:77 1 0 0 0 0 0 0 88 1 0 0 0 0 0 0\n",
-	"proc/diskstats":            " 253 0 vda 10 0 100 5 20 0 200 5 0 0 0\n 253 1 vda1 10 0 100 5 20 0 200 5 0 0 0\n 7 0 loop0 9 0 900 0 0 0 0 0 0 0 0\n 252 0 dm-0 9 0 900 0 0 0 0 0 0 0 0\n 259 0 nvme0n1 1 0 8 0 1 0 16 0 0 0 0\n",
+	"proc/diskstats":            " 253 0 vda 10 0 100 5 20 0 200 5 0 0 0\n 253 1 vda1 10 0 100 5 20 0 200 5 0 0 0\n 7 0 loop0 9 0 900 0 0 0 0 0 0 0 0\n 252 0 dm-0 9 0 900 0 0 0 0 0 0 0 0\n 259 0 nvme0n1 1 0 8 0 1 0 16 0 0 0 0\n 2 0 fd0 0 0 0 0 0 0 0 0 0 0 0\n 11 0 sr0 9 0 9 0 0 0 0 0 0 0 0\n",
 	"proc/filesystems":          "nodev\tsysfs\nnodev\ttmpfs\nnodev\toverlay\nnodev\tnfs4\nnodev\tzfs\n\text4\n\tsquashfs\n\tbtrfs\n",
 	"proc/self/mountinfo":       mounts,
 	"proc/uptime":               "250516.78 900000.00\n",
@@ -66,6 +66,8 @@ func fakeServer(t *testing.T) *Collector {
 	for name, target := range map[string]string{
 		"vda":     "../devices/pci0000:00/virtio1/block/vda",
 		"loop0":   "../devices/virtual/block/loop0",
+		"fd0":     "../devices/platform/floppy.0/block/fd0",
+		"sr0":     "../devices/pci0000:00/ata2/host1/block/sr0",
 		"dm-0":    "../devices/virtual/block/dm-0",
 		"nvme0n1": "../devices/virtual/nvme-subsystem/nvme-subsys0/nvme0n1",
 	} {
