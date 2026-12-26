@@ -2,7 +2,7 @@
 
 Read the status of a Linux server (CPU, memory, load, disks, network and I/O) from your own app.
 
-> **Status: in development.** The API contract, a mock agent and the agent are ready to try. The SDK is not written yet, and nothing has been released. "Magnifier" is a working name.
+> **Status: in development.** The API contract, a mock agent, the agent and the SDK are ready to try. Nothing has been released. "Magnifier" is a working name.
 
 | Part | Location | Status |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Read the status of a Linux server (CPU, memory, load, disks, network and I/O) fr
 | API contract (OpenAPI 3.1) | [api/openapi.yaml](api/openapi.yaml) | Draft 1 |
 | Mock agent | [mock-agent/](mock-agent/) | Ready |
 | Agent (Go) | [agent/](agent/) | Works, not released |
-| SDK (TypeScript) | | Next |
+| SDK (TypeScript) | [sdk/](sdk/) | Works, not published |
 
 ## Try the mock agent
 
@@ -35,10 +35,18 @@ npm run mock -- --help
 
 ## Changing the API
 
-`api/openapi.yaml` is the source of truth. The mock agent reads its data from that file, and the tests fail if the specification or the mock agent disagrees with it.
+`api/openapi.yaml` is the source of truth. The mock agent reads its data from that file, and the SDK's types are generated from it. The tests fail if any of them disagrees with it.
 
 ```bash
+npm run generate -w sdk
 npm test
+npm run test:sdk
+```
+
+To test the SDK against the real agent on Node.js 24 and 26, build a release as [agent/README.md](agent/README.md) describes, start Docker, and run:
+
+```bash
+npm run test:sdk:e2e
 ```
 
 ## License
