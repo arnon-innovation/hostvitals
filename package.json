@@ -16,7 +16,8 @@
     "test:sdk": "npm test -w sdk",
     "test:sdk:e2e": "sdk/test/e2e.sh",
     "test:web:e2e": "web/test/e2e.sh",
-    "test:guide": "docs/test-guide.sh"
+    "test:guide": "docs/test-guide.sh",
+    "test:guide:web": "docs/test-install-web.sh"
   },
   "devDependencies": {
     "@seriousme/openapi-schema-validator": "^2.12.0",

@@ -1,0 +1,13 @@
+# Everything the running app does not need, and everything that may hold a secret.
+.env*
+/.bundle
+/.rubocop.yml
+/compose.yaml
+/config/*.key
+/deploy
+/Dockerfile
+/log
+/public/assets
+/test
+/tmp
+*.md

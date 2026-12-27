@@ -8,8 +8,14 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (path) => readFileSync(join(root, path), "utf8");
 const code = (path) => read(path).match(/```\w+\n.*?```/gs);
 
-test("both guides have the same commands and code", () => {
-  assert.deepEqual(code("docs/get-started.th.md"), code("docs/get-started.md"));
+// The links to them, as GitHub makes them.
+const headings = (path) => [...read(path).matchAll(/^#+ (.+)$/gm)].map(([, text]) =>
+  text.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\-_ ]/gu, "").replaceAll(" ", "-"));
+
+test("both languages of a guide have the same commands and code", () => {
+  for (const guide of ["get-started", "install-web"]) {
+    assert.deepEqual(code(`docs/${guide}.th.md`), code(`docs/${guide}.md`), guide);
+  }
 });
 
 test("the guides name the current version", () => {
@@ -21,11 +27,13 @@ test("the guides name the current version", () => {
 });
 
 test("links between documents work", () => {
-  const documents = ["README.md", "README.th.md", "SECURITY.md", "CHANGELOG.md", "agent/README.md", "sdk/README.md",
+  const documents = ["README.md", "README.th.md", "SECURITY.md", "CHANGELOG.md", "agent/README.md", "sdk/README.md", "web/README.md",
     ...readdirSync(join(root, "docs")).filter((name) => name.endsWith(".md")).map((name) => `docs/${name}`)];
   for (const path of documents) {
-    for (const [, target] of read(path).matchAll(/\]\((?!https?:|#)([^)#]+)/g)) {
-      assert.ok(existsSync(join(root, dirname(path), target)), `${path} links to ${target}`);
+    for (const [, target, heading] of read(path).matchAll(/\]\((?!https?:)([^)#]*)(?:#([^)]+))?\)/g)) {
+      const file = target ? join(dirname(path), target) : path;
+      assert.ok(existsSync(join(root, file)), `${path} links to ${target}`);
+      if (heading) assert.ok(headings(file).includes(heading), `${path} links to ${target}#${heading}`);
     }
   }
 });

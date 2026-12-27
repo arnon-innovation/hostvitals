@@ -26,6 +26,7 @@ Still to do:
    npm run test:e2e
    npm run test:sdk:e2e
    npm run test:guide
+   npm run test:guide:web
    ```
 
 4. Push, and wait for CI to pass. Then tag that commit, such as `v0.1.0`, and attach every file in `agent/dist/` to a GitHub release.

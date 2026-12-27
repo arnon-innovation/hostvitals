@@ -1,6 +1,6 @@
 # Hostvitals web app
 
-Shows the state of your Linux servers in a browser. It started in 2014 as Magnifier, and is being moved to the [Hostvitals agent](../agent/README.md) step by step, as [the plan](../docs/specs/web-app.md) describes (in Thai).
+Shows the state of your Linux servers in a browser. It started in 2014 as Magnifier, and now reads the [Hostvitals agent](../agent/README.md). [The plan](../docs/specs/web-app.md) says why it is built this way (in Thai).
 
 | Page | Shows |
 | --- | --- |
@@ -11,11 +11,11 @@ Shows the state of your Linux servers in a browser. It started in 2014 as Magnif
 
 It sends an email when a server cannot be read 3 times in a row, or when a disk is 80% full, and keeps the values for 30 days.
 
-**The Docker image and the installation guide come in the next step**, so do not use it on a public server yet.
+**[Install it on a server](../docs/install-web.md)** ([ภาษาไทย](../docs/install-web.th.md))
 
 ## Try it
 
-You need Docker. In this folder:
+This starts a copy for development on your own computer. You need Docker. In this folder:
 
 ```bash
 docker compose up
@@ -91,4 +91,4 @@ All of them are environment variables. No secret belongs in this repository.
 | `MAIL_FROM` | for email | Sender of the emails. |
 | `READ_IN_PUMA` | no | Set it to `1` to read the agents from the web server's own process. Without it, run `bin/jobs` next to the web server, or nothing is read. |
 
-The app expects HTTPS in production, usually from a proxy in front of it.
+The app expects HTTPS in production, from a proxy in front of it. [`deploy/compose.yaml`](deploy/compose.yaml) starts the app from the [`Dockerfile`](Dockerfile) together with PostgreSQL and [Caddy](https://caddyserver.com) as that proxy. The image runs without root, and sets `READ_IN_PUMA`.
