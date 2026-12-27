@@ -18,7 +18,7 @@ const began = performance.now();
 let folder = work;
 const run = (script) => {
   // Remember the folder, as the reader's terminal does.
-  const { stdout, stderr, status } = spawnSync("bash", ["-ec", `${script}\npwd >"${work}/folder"`], { cwd: folder, encoding: "utf8" });
+  const { stdout, stderr, status } = spawnSync("bash", ["-ec", `${script}\npwd >"${work}/folder"`], { cwd: folder, encoding: "utf8", maxBuffer: 2 ** 26 });
   assert.equal(status, 0, `${script}\n${stdout}${stderr}`);
   folder = readFileSync(`${work}/folder`, "utf8").trim();
   return stdout;

@@ -6,6 +6,7 @@ cd "$(dirname "$0")/.."
 scenarios="normal starting missing-values unreadable-lists unknown-fields rate-limited internal-error hang disconnect"
 
 docker compose up -d --wait db
+docker compose build --quiet app # "run" would mix the output of the build with the name of the container
 app=$(docker compose run -d --no-deps -e RAILS_ENV=test -e SCENARIOS="$scenarios" app sleep 900)
 trap 'docker rm -f "$app" ${mock:-} >/dev/null' EXIT
 
