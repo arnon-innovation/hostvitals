@@ -1,7 +1,7 @@
 // Reads the output of vm.sh and fails unless every check passed.
 import assert from "node:assert/strict";
 import { text } from "node:stream/consumers";
-import { errorsFor } from "../../test/helpers.js";
+import { errorsFor } from "../../api/test/helpers.js";
 
 const log = await text(process.stdin);
 assert.doesNotMatch(log, /VM FAILED/);

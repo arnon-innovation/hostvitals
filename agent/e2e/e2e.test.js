@@ -14,7 +14,7 @@ import { after, before, describe, test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { api, errorsFor, resolve } from "../../test/helpers.js";
+import { api, errorsFor, resolve } from "../../api/test/helpers.js";
 
 const run = promisify(execFile);
 const docker = async (...args) => (await run("docker", args, { maxBuffer: 1e8 })).stdout.trim();
