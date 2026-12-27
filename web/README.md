@@ -2,7 +2,7 @@
 
 Shows the state of your Linux servers in a browser. It started in 2014 as Magnifier, and is being moved to the [Hostvitals agent](../agent/README.md) step by step, as [the plan](../docs/specs/web-app.md) describes (in Thai).
 
-**So far you can only sign in.** Servers, graphs and alerts come in the next steps, so do not use it on a public server yet.
+**So far you can add servers, and the app reads them every minute and keeps the values.** The pages that show the values, the alerts and the cleaning up of old values come in the next steps, so do not use it on a public server yet.
 
 ## Try it
 
@@ -20,12 +20,26 @@ docker compose exec app bin/rails "accounts:admin[you@example.com]"
 
 There is no sign-up page. Whoever can add a server decides where this app connects, so an administrator creates the accounts. The same command makes a new link if you lose your password.
 
+Without a Linux server at hand, use the mock agent. Run `npm ci` once in the top folder, and start the app with:
+
+```bash
+docker compose --profile mock up
+```
+
+Then add a server with the address `http://127.0.0.1:9443` and the token `mock-token`.
+
 While you develop, emails are not sent. They are written to `tmp/mails`.
 
 ## Test
 
 ```bash
 docker compose run --rm -e RAILS_ENV=test app sh -c "bundle install && bin/rails db:prepare && bin/rails test"
+```
+
+Test against the real agent too. This needs a [release](../agent/README.md#develop) in `agent/dist`:
+
+```bash
+test/e2e.sh
 ```
 
 Check the style, the code and the gems for known problems:
@@ -36,16 +50,27 @@ docker compose run --rm app sh -c "bin/rubocop && bin/brakeman -q --no-pager && 
 
 The five old screens in `app/views/accounts` (`index`, `dashboard`, `report`, `setting` and `nav`) are not used yet. They are kept as the source for the new pages.
 
+## How it reads the servers
+
+Every minute [Solid Queue](https://github.com/rails/solid_queue) starts one job for each server, so a slow server holds up no other. It keeps its work in the same PostgreSQL database. [`AgentClient`](lib/agent_client.rb) talks to the agent:
+
+- It only uses `https://` and always checks the certificate. The one exception is an agent on the same machine.
+- It takes at most 5 seconds and 1 MB for an answer, and does not follow redirects.
+- It keeps only the values that [the API](../api/openapi.yaml) describes. What the agent does not know stays `null`.
+
+Tokens are encrypted in the database. They are not in the log, and no page shows them.
+
 ## Settings
 
 All of them are environment variables. No secret belongs in this repository.
 
 | Variable | Needed | Meaning |
 | --- | --- | --- |
-| `SECRET_KEY_BASE` | in production | Signs cookies and password links. Make one with `bin/rails secret`. |
+| `SECRET_KEY_BASE` | in production | Signs cookies and password links, and encrypts the tokens of the agents. Make one with `bin/rails secret` and keep a copy: if it changes, everyone has to type the tokens again. |
 | `DATABASE_URL` | in production | Address of the PostgreSQL database. |
 | `APP_HOST` | in production | Host name of this app, such as `status.example.com`. Other names are refused. |
 | `SMTP_URL` | for email | Such as `smtp://user:password@mail.example.com:587`. Without it, no email is sent. |
 | `MAIL_FROM` | for email | Sender of the emails. |
+| `READ_IN_PUMA` | no | Set it to `1` to read the agents from the web server's own process. Without it, run `bin/jobs` next to the web server, or nothing is read. |
 
 The app expects HTTPS in production, usually from a proxy in front of it.

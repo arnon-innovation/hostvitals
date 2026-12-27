@@ -1,0 +1,10 @@
+default: &default
+  read_servers:
+    class: ReadServersJob
+    schedule: every minute
+
+development:
+  <<: *default
+
+production:
+  <<: *default

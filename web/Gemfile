@@ -9,6 +9,9 @@ gem "puma", ">= 5.0"
 gem "importmap-rails"
 gem "turbo-rails"
 
+# Reads the agents in the background. It keeps its work in PostgreSQL, so nothing else has to run.
+gem "solid_queue", "~> 1.7"
+
 # Accounts and passwords, as in the first version, whose accounts keep working.
 gem "devise", "~> 5.0"
 

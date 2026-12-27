@@ -3,3 +3,18 @@ en:
     failure:
       # The original text also offers to sign up, which this app does not have.
       unauthenticated: "Sign in to continue."
+
+  # Why an agent could not be read. The names are stored in servers.problem.
+  agent_problems:
+    unknown_name: "No server has the name in this address. Check the spelling."
+    unreachable: "Nothing accepts connections at this address. Check the address and the port, and that the agent is running."
+    timeout: "No answer within 5 seconds. A firewall may be blocking the port."
+    no_https: "There is no HTTPS at this address. Give the agent a certificate, as its guide describes."
+    certificate_unknown: "The certificate is not trusted. If you made it yourself, paste the server's tls.crt under Certificate."
+    certificate_name: "The certificate is for another name or address than the one you typed."
+    certificate_dates: "The certificate has expired or is not valid yet."
+    token: "The agent did not accept the token. Copy it again."
+    token_unreadable: "The saved token can no longer be read, because SECRET_KEY_BASE changed. Type the token again."
+    busy: "Too many programs are using the same token."
+    agent_failed: "The agent, or a proxy in front of it, reported an error."
+    not_agent: "Something answered, but it is not a Hostvitals agent."

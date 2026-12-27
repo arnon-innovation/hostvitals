@@ -1,0 +1,9 @@
+<% content_for :title, "Edit #{@server.name_in_database}" %>
+<h1>Edit <%= @server.name_in_database %></h1>
+<%= render "form", server: @server %>
+<p><%= link_to "Cancel", root_path %></p>
+
+<h2>Remove this server</h2>
+<p>This also deletes its history. The agent on the server keeps running.</p>
+<%= button_to "Remove server", server_path(@server), method: :delete, class: "danger",
+      form: { data: { turbo_confirm: "Remove #{@server.name_in_database} and its history?" } } %>

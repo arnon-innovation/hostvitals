@@ -91,4 +91,5 @@ jobs:
         env:
           E2E_ONLY: ${{ matrix.arch }}
       - run: npm run test:sdk:e2e
+      - run: npm run test:web:e2e
       - run: npm run test:guide

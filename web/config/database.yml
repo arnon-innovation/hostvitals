@@ -1,7 +1,7 @@
 default: &default
   adapter: postgresql
   encoding: unicode
-  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS", 5) %>
+  max_connections: <%= ENV.fetch("DATABASE_CONNECTIONS", 15) %> # more than the threads in puma.rb and in queue.yml
   <% if ENV["DATABASE_HOST"] %>
   host: <%= ENV["DATABASE_HOST"] %>
   username: postgres

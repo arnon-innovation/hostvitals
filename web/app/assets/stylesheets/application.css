@@ -20,10 +20,10 @@ h1 { font-size: 1.4rem; margin: 0 0 1rem; }
 .message.problem { border-color: var(--problem); }
 ul.message { list-style-position: inside; }
 
-input[type="email"], input[type="password"] { width: 100%; padding: .55rem; font: inherit; border: 1px solid #7f8c8d; border-radius: 4px; }
+input[type="email"], input[type="password"], input[type="text"], textarea { width: 100%; padding: .55rem; font: inherit; border: 1px solid #7f8c8d; border-radius: 4px; }
 label { display: block; margin: .8rem 0 .2rem; }
 label.check { display: flex; gap: .5rem; align-items: center; }
-button, input[type="submit"] { font: inherit; padding: .55rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }
+button, input[type="submit"], .button { display: inline-block; text-decoration: none; font: inherit; padding: .55rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }
 form > input[type="submit"] { width: 100%; margin-top: 1rem; }
 button.quiet { background: none; color: var(--dark); border-color: transparent; text-decoration: underline; }
 
@@ -38,6 +38,21 @@ button.quiet { background: none; color: var(--dark); border-color: transparent; 
 .frame nav [aria-current] { background: var(--accent); color: #fff; }
 .frame main { flex: 1; padding: 1.2rem; min-width: 0; }
 .panel { background: var(--panel); border-radius: 4px; padding: 1rem; }
+
+.heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.heading h1 { margin: 0; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+.settings { max-width: 34rem; }
+textarea, code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; }
+small { display: block; }
+button.danger { background: var(--problem); border-color: var(--problem); }
+
+.scroll { overflow-x: auto; position: relative; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--page); vertical-align: top; }
+thead th { background: var(--panel); }
+td.problem { color: var(--problem); }
+.hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
 
 @media (max-width: 40rem) {
   .frame { flex-direction: column; margin: 0; border-radius: 0; }

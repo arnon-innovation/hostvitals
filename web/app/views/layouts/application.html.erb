@@ -21,7 +21,7 @@
       </header>
       <div class="frame">
         <nav aria-label="Main">
-          <%= link_to_unless_current "Index", root_path do |name| %><span aria-current="page"><%= name %></span><% end %>
+          <%= link_to "Index", root_path, aria: { current: ("page" if current_page?(root_path)) } %>
         </nav>
         <main>
           <%= render "layouts/messages" %>

@@ -11,8 +11,9 @@ services:
       - db:/var/lib/postgresql
     healthcheck:
       test: pg_isready -U postgres -h 127.0.0.1
-      interval: 1s
-      retries: 60
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s
 
   app:
     build:
@@ -24,14 +25,31 @@ services:
     environment:
       DATABASE_HOST: db
       BUNDLE_PATH: /bundle
+      READ_IN_PUMA: 1
     ports:
       - 127.0.0.1:3000:3000
     volumes:
       - .:/app
+      - ../api:/api:ro # the tests compare the client with the description of the API
       - bundle:/bundle
     depends_on:
       db:
         condition: service_healthy
+
+  # A stand-in for an agent: docker compose --profile mock up
+  # It shares the network of "app", so its address there is http://127.0.0.1:9443. The token is mock-token.
+  mock:
+    profiles: [mock]
+    image: node:24-alpine
+    command: node mock-agent/cli.js
+    working_dir: /repo
+    init: true
+    network_mode: service:app
+    volumes:
+      - ../mock-agent:/repo/mock-agent:ro
+      - ../api:/repo/api:ro
+      - ../package.json:/repo/package.json:ro
+      - ../node_modules:/repo/node_modules:ro
 
 volumes:
   db:
