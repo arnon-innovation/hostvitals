@@ -30,7 +30,6 @@ services:
       - 127.0.0.1:3000:3000
     volumes:
       - .:/app
-      - ../api:/api:ro # the tests compare the client with the description of the API
       - bundle:/bundle
     depends_on:
       db:
@@ -46,10 +45,10 @@ services:
     init: true
     network_mode: service:app
     volumes:
-      - ../mock-agent:/repo/mock-agent:ro
-      - ../api:/repo/api:ro
-      - ../package.json:/repo/package.json:ro
-      - ../node_modules:/repo/node_modules:ro
+      - ./mock-agent:/repo/mock-agent:ro
+      - ./api:/repo/api:ro
+      - ./package.json:/repo/package.json:ro
+      - ./node_modules:/repo/node_modules:ro
 
 volumes:
   db:

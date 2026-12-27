@@ -30,7 +30,7 @@ The project started in 2014 as Magnifier, a Rails app. The web app continues it.
 
 | | |
 | --- | --- |
-| [Web app](web/README.md) | Pages, alerts, settings, development |
+| [Web app](docs/web-app.md) | Pages, alerts, settings, development |
 | [Agent](agent/README.md) | Install, settings, changing the token |
 | [SDK](sdk/README.md) | Every method, option and error |
 | [API](api/openapi.yaml) | OpenAPI 3.1, for other languages |
@@ -39,6 +39,8 @@ The project started in 2014 as Magnifier, a Rails app. The web app continues it.
 | Specifications | Requirements and decisions, in Thai: [agent and SDK](docs/specs/agent-sdk.md), [web app](docs/specs/web-app.md) |
 
 ## Develop
+
+The [web app](docs/web-app.md) is a Rails app in the top folder. The agent, the SDK and the API have folders of their own.
 
 Requires Node.js 24 or later. The mock agent returns sample data, so you can build an app without a server:
 
@@ -63,7 +65,7 @@ npm test
 npm run test:sdk
 ```
 
-[Testing the agent](agent/README.md#develop) needs Go, and [the web app](web/README.md#try-it) needs Docker. [Making a release](docs/releasing.md) also needs Docker.
+[Testing the agent](agent/README.md#develop) needs Go, and [the web app](docs/web-app.md#try-it) needs Docker. [Making a release](docs/releasing.md) also needs Docker.
 
 ## License
 

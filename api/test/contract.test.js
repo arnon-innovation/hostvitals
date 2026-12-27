@@ -9,7 +9,7 @@ import { api, codeNames, errorsFor, resolve, spec, specRows } from "./helpers.js
 const operations = Object.entries(api.paths).map(([path, item]) => [path, item.get]);
 
 test("the OpenAPI file is valid", async () => {
-  const result = await new Validator().validate(fileURLToPath(new URL("../api/openapi.yaml", import.meta.url)));
+  const result = await new Validator().validate(fileURLToPath(new URL("../openapi.yaml", import.meta.url)));
   assert.deepEqual(result.errors ?? [], []);
   assert.equal(result.valid, true);
 });

@@ -9,7 +9,7 @@ box=$COMPOSE_PROJECT_NAME-agent
 work=$(mktemp -d)
 clean() {
 	docker rm -f $box >/dev/null 2>&1 || true
-	(cd "$work/hostvitals/web/deploy" && docker compose down --volumes >/dev/null 2>&1) || true
+	(cd "$work/hostvitals/deploy" && docker compose down --volumes >/dev/null 2>&1) || true
 	rm -rf "$work"
 }
 trap clean EXIT
@@ -21,12 +21,12 @@ mkdir "$work/hostvitals"
 (
 	export GIT_INDEX_FILE="$work/index"
 	git read-tree HEAD
-	git add web
-	git archive "$(git write-tree)" web
+	git add --all
+	git archive "$(git write-tree)"
 ) | tar -x -C "$work/hostvitals"
 
 # Other programs may use the ports 80, 443 and 3000 of the machine that runs this test.
-cat >"$work/hostvitals/web/deploy/compose.override.yaml" <<'YAML'
+cat >"$work/hostvitals/deploy/compose.override.yaml" <<'YAML'
 services:
   app:
     ports: !override ["127.0.0.1::3000"]

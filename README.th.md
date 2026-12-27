@@ -28,7 +28,7 @@ const { cpu, memory, disks } = await server.snapshot();
 
 โครงการนี้เริ่มในปี 2014 ในชื่อ Magnifier ซึ่งเป็นแอป Rails และเว็บนี้พัฒนาต่อจากแอปนั้น
 
-เอกสารส่วนที่เหลือเป็นภาษาอังกฤษ ได้แก่ [เว็บ](web/README.md), [agent](agent/README.md), [SDK](sdk/README.md), [API](api/openapi.yaml), [การแจ้งช่องโหว่](SECURITY.md) และ[รายการเปลี่ยนแปลง](CHANGELOG.md) ส่วนสเปกของ [agent กับ SDK](docs/specs/agent-sdk.md) และแผนของ[เว็บ](docs/specs/web-app.md)เป็นภาษาไทย
+เอกสารส่วนที่เหลือเป็นภาษาอังกฤษ ได้แก่ [เว็บ](docs/web-app.md), [agent](agent/README.md), [SDK](sdk/README.md), [API](api/openapi.yaml), [การแจ้งช่องโหว่](SECURITY.md) และ[รายการเปลี่ยนแปลง](CHANGELOG.md) ส่วนสเปกของ [agent กับ SDK](docs/specs/agent-sdk.md) และแผนของ[เว็บ](docs/specs/web-app.md)เป็นภาษาไทย
 
 ## License
 

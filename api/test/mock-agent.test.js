@@ -2,8 +2,8 @@
 
 import assert from "node:assert/strict";
 import { after, before, beforeEach, test } from "node:test";
-import { createMockAgent, scenarios } from "../mock-agent/index.js";
-import { toPrometheus } from "../mock-agent/prometheus.js";
+import { createMockAgent, scenarios } from "../../mock-agent/index.js";
+import { toPrometheus } from "../../mock-agent/prometheus.js";
 import { api, errorsFor, resolve } from "./helpers.js";
 
 const token = "test-token";

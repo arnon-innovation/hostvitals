@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const root = fileURLToPath(new URL("..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const read = (path) => readFileSync(join(root, path), "utf8");
 const code = (path) => read(path).match(/```\w+\n.*?```/gs);
 
@@ -31,7 +31,7 @@ test("the guides name the current version", () => {
 });
 
 test("links between documents work", () => {
-  const documents = ["README.md", "README.th.md", "SECURITY.md", "CHANGELOG.md", "agent/README.md", "sdk/README.md", "web/README.md",
+  const documents = ["README.md", "README.th.md", "SECURITY.md", "CHANGELOG.md", "agent/README.md", "sdk/README.md",
     ...readdirSync(join(root, "docs")).filter((name) => name.endsWith(".md")).map((name) => `docs/${name}`)];
   for (const path of documents) {
     for (const [, target, heading] of read(path).matchAll(/\]\((?!https?:)([^)#]*)(?:#([^)]+))?\)/g)) {

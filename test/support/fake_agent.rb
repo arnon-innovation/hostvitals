@@ -3,7 +3,7 @@ require "yaml"
 
 # A small server that answers as a test asks, right or wrong. Its good answers are the examples in api/openapi.yaml.
 class FakeAgent
-  API = YAML.load_file(Rails.root.join("../api/openapi.yaml"))
+  API = YAML.load_file(Rails.root.join("api/openapi.yaml"))
   TOKEN = "fake-agent-token-1234567890"
 
   def self.example(path) = API.dig("paths", path, "get", "responses", "200", "content", "application/json", "example")
