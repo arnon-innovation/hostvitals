@@ -1,3 +1,6 @@
 class ApplicationController < ActionController::Base
-  protect_from_forgery with: :exception
+  # Browsers fetch pages again after the JavaScript changes.
+  stale_when_importmap_changes
+
+  before_action :authenticate_account!, unless: :devise_controller?
 end

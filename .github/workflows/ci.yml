@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [hostvitals]
+    branches: [hostvitals, web]
   pull_request:
 
 permissions:
@@ -37,6 +37,30 @@ jobs:
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
       - run: go test -race ./...
+
+  web:
+    runs-on: ubuntu-24.04
+    container: ruby:4.0-trixie
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: --health-cmd "pg_isready -U postgres -h 127.0.0.1" --health-interval 2s --health-retries 30
+    env:
+      DATABASE_HOST: db
+      RAILS_ENV: test
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bundle install
+      - run: bin/rails db:prepare test
+      - run: bin/rubocop
+      - run: bin/brakeman -q --no-pager
+      - run: bin/bundler-audit
+      - run: bin/importmap audit
 
   # Installs a release on every supported system, on real x86-64 and ARM64 machines.
   release:

@@ -1,15 +1,45 @@
-/*
- * This is a manifest file that'll be compiled into application.css, which will include all the files
- * listed below.
- *
- * Any CSS and SCSS file within this directory, lib/assets/stylesheets, vendor/assets/stylesheets,
- * or any plugin's vendor/assets/stylesheets directory can be referenced here using a relative path.
- *
- * You're free to add application-wide styles to this file and they'll appear at the bottom of the
- * compiled file so the styles you add here take precedence over styles defined in any other CSS/SCSS
- * files in this directory. Styles in this file should be added after the last require_* statement.
- * It is generally better to create a new file per style scope.
- *
- *= require_tree .
- *= require_self
- */
+/* The colors of the first version, from 2014. */
+:root {
+  --accent: #117a65;
+  --dark: #2c3e50;
+  --panel: #ecf0f1;
+  --page: #bdc3c7;
+  --problem: #a93226;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--dark);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--page); line-height: 1.5; }
+a { color: var(--accent); }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.brand { font-size: 1.8rem; font-weight: 500; color: var(--dark); text-decoration: none; margin: 0; }
+.message { background: #fff; border-left: 4px solid var(--accent); padding: .6rem .8rem; margin: 0 0 1rem; }
+.message.problem { border-color: var(--problem); }
+ul.message { list-style-position: inside; }
+
+input[type="email"], input[type="password"] { width: 100%; padding: .55rem; font: inherit; border: 1px solid #7f8c8d; border-radius: 4px; }
+label { display: block; margin: .8rem 0 .2rem; }
+label.check { display: flex; gap: .5rem; align-items: center; }
+button, input[type="submit"] { font: inherit; padding: .55rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }
+form > input[type="submit"] { width: 100%; margin-top: 1rem; }
+button.quiet { background: none; color: var(--dark); border-color: transparent; text-decoration: underline; }
+
+.card { width: min(22rem, calc(100vw - 2rem)); margin: 10vh auto; padding: 1.5rem; background: var(--panel); border: 1px solid rgb(0 0 0 / .3); border-radius: 15px; }
+.card .brand { text-align: center; margin-bottom: 1rem; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .8rem 1.2rem; }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; overflow-wrap: anywhere; }
+.frame { display: flex; min-height: calc(100vh - 5rem); margin: 0 1.2rem; border-radius: 15px 15px 0 0; overflow: hidden; background: #fff; }
+.frame nav { background: var(--dark); padding: 1rem 0; min-width: 7rem; }
+.frame nav a, .frame nav span { display: block; padding: .6rem 1rem; color: var(--panel); text-decoration: none; }
+.frame nav [aria-current] { background: var(--accent); color: #fff; }
+.frame main { flex: 1; padding: 1.2rem; min-width: 0; }
+.panel { background: var(--panel); border-radius: 4px; padding: 1rem; }
+
+@media (max-width: 40rem) {
+  .frame { flex-direction: column; margin: 0; border-radius: 0; }
+  .frame nav { display: flex; padding: 0; }
+}
