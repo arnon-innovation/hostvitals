@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"go/parser"
 	"go/token"
@@ -15,6 +16,8 @@ import (
 	"time"
 
 	"os"
+
+	"hostvitals/agent/config"
 )
 
 func TestNewTokensAreRandomAndLong(t *testing.T) {
@@ -41,6 +44,10 @@ func TestSourceNeverRunsProgramsOrCallsOut(t *testing.T) {
 		source, err := os.ReadFile(path)
 		if err != nil {
 			return err
+		}
+		if path == "main.go" {
+			// The one exception: a socket on this machine, to tell systemd that the agent is ready.
+			source = bytes.Replace(source, []byte(`net.Dial("unixgram", socket)`), nil, 1)
 		}
 		if found := forbidden.Find(source); found != nil {
 			t.Errorf("%s uses %s", path, found)
@@ -128,5 +135,46 @@ func TestOptionsAsteriskReachesTheHandler(t *testing.T) {
 	answer, _ := io.ReadAll(connection)
 	if !strings.HasSuffix(string(answer), "ok") {
 		t.Errorf("got %q", answer)
+	}
+}
+
+func TestSaysReadyOnlyWhenConnectionsAreAccepted(t *testing.T) {
+	socket := filepath.Join(t.TempDir(), "notify")
+	systemd, err := net.ListenPacket("unixgram", socket)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer systemd.Close()
+	free, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	address := free.Addr().String()
+
+	// While the address is taken, the agent must fail without saying that it is ready.
+	t.Setenv("NOTIFY_SOCKET", socket)
+	if err := run(config.Config{Listen: address}); err == nil {
+		t.Fatal("it should fail while the address is taken")
+	}
+	free.Close()
+
+	go run(config.Config{Listen: address})
+	message := make([]byte, 100)
+	systemd.SetReadDeadline(time.Now().Add(5 * time.Second))
+	length, _, err := systemd.ReadFrom(message)
+	if err != nil || string(message[:length]) != "READY=1" {
+		t.Fatalf("got %q, %v", message[:length], err)
+	}
+	conn, err := net.Dial("tcp", address)
+	if err != nil {
+		t.Fatal("it said ready too early:", err)
+	}
+	conn.Close()
+}
+
+func TestStartsWithoutSystemd(t *testing.T) {
+	t.Setenv("NOTIFY_SOCKET", "")
+	if err := notifyReady(); err != nil {
+		t.Fatal(err)
 	}
 }

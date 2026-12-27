@@ -4,6 +4,8 @@ Wants=network-online.target
 After=network-online.target
 
 [Service]
+# The agent says when it accepts connections.
+Type=notify
 User=hostvitals-agent
 Group=hostvitals-agent
 ExecStart=/usr/local/bin/hostvitals-agent

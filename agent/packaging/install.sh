@@ -50,10 +50,9 @@ install -m 0755 $name "$program"
 install -m 0644 $name.service "$service"
 systemctl daemon-reload
 systemctl enable --quiet $name
+# Waits until the agent accepts connections, or has failed.
 systemctl restart $name || true # checked below
 
-# A wrong setting stops the service right away.
-sleep 1
 if ! systemctl is-active --quiet $name; then
 	journalctl --unit $name --lines 5 --no-pager --output cat >&2 || true
 	fail "the service did not start. Correct the problem above, then run: sudo systemctl restart $name"

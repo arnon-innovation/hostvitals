@@ -91,6 +91,9 @@ func run(settings config.Config) error {
 	failed := make(chan error, 1)
 	go func() { failed <- server.Serve(listener) }()
 	log.Printf("hostvitals-agent %s listening on %s://%s", version, scheme, listener.Addr())
+	if err := notifyReady(); err != nil {
+		return err
+	}
 
 	signals := make(chan os.Signal, 1)
 	signal.Notify(signals, syscall.SIGHUP, syscall.SIGTERM, syscall.SIGINT)
@@ -119,6 +122,22 @@ func run(settings config.Config) error {
 			log.Printf("reloaded: %d token(s)", len(next.Tokens))
 		}
 	}
+}
+
+// notifyReady tells systemd that connections are accepted, so that starting the
+// service takes until then. It does nothing when systemd did not start the agent.
+func notifyReady() error {
+	socket := os.Getenv("NOTIFY_SOCKET")
+	if socket == "" {
+		return nil
+	}
+	conn, err := net.Dial("unixgram", socket)
+	if err != nil {
+		return fmt.Errorf("cannot tell systemd that the agent is ready: %w", err)
+	}
+	defer conn.Close()
+	_, err = conn.Write([]byte("READY=1"))
+	return err
 }
 
 // maxConnections keeps a flood of connections from using up the server's memory.
