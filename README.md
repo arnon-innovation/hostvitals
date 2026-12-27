@@ -2,7 +2,20 @@
 
 [ภาษาไทย](README.th.md)
 
-Show the state of your Linux servers in your own app: CPU, memory, load, disks, network and I/O.
+See the state of your Linux servers: CPU, memory, load, disks, network and I/O. Use the web app, or show the values in your own app.
+
+A small **agent** runs on each server and answers over HTTP. It sends nothing on its own. Choose what reads it:
+
+| | Web app | SDK |
+| --- | --- | --- |
+| For | Watching your servers in a browser | Showing the values in your own app |
+| Gives you | Current values, history of 30 days, reports, and alerts by email | Current values in Node.js |
+| Runs on | A server of yours, with Docker | Wherever your app runs |
+| Start here | **[Install the web app](docs/install-web.md)** | **[Get started in 5 minutes](docs/get-started.md)** |
+
+You can use both with the same agent. Prometheus can read it too.
+
+With the SDK, reading a server looks like this:
 
 ```ts
 import { HostvitalsClient } from "hostvitals-sdk";
@@ -11,22 +24,19 @@ const server = new HostvitalsClient({ url: "https://web-1.example.com:9443", tok
 const { cpu, memory, disks } = await server.snapshot();
 ```
 
-A small **agent** runs on each server and answers over HTTP. The **SDK** reads it from Node.js. There is no central server and no account, and the agent sends nothing on its own. Prometheus can read it too.
+> **Status:** [0.1.0](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0) is the first version of the agent and the SDK. Until 1.0, a new version may change the API. The SDK is not on npm yet, so install it from the release file. The web app is not part of a release: its guide builds it from this repository.
 
-It reports only current values. For history, graphs and alerts, use a monitoring system such as Prometheus or Netdata.
-
-> **Status:** [0.1.0](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0) is the first version. Until 1.0, a new version may change the API. The SDK is not on npm yet, so install it from the release file.
-
-**[Get started in 5 minutes](docs/get-started.md)**
+The project started in 2014 as Magnifier, a Rails app. The web app continues it.
 
 | | |
 | --- | --- |
+| [Web app](web/README.md) | Pages, alerts, settings, development |
 | [Agent](agent/README.md) | Install, settings, changing the token |
 | [SDK](sdk/README.md) | Every method, option and error |
 | [API](api/openapi.yaml) | OpenAPI 3.1, for other languages |
 | [Security](SECURITY.md) | Report a problem |
 | [Changelog](CHANGELOG.md) | What changed in each version |
-| [Specification](docs/specs/agent-sdk.md) | Requirements and decisions, in Thai |
+| Specifications | Requirements and decisions, in Thai: [agent and SDK](docs/specs/agent-sdk.md), [web app](docs/specs/web-app.md) |
 
 ## Develop
 
@@ -53,7 +63,7 @@ npm test
 npm run test:sdk
 ```
 
-[Testing the agent](agent/README.md#develop) needs Go. [Making a release](docs/releasing.md) also needs Docker.
+[Testing the agent](agent/README.md#develop) needs Go, and [the web app](web/README.md#try-it) needs Docker. [Making a release](docs/releasing.md) also needs Docker.
 
 ## License
 

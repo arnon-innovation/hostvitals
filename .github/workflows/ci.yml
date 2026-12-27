@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [hostvitals, web]
+    branches: [master, hostvitals, web]
   pull_request:
 
 permissions:

@@ -18,6 +18,10 @@ test("both languages of a guide have the same commands and code", () => {
   }
 });
 
+test("both front pages have the same code", () => {
+  assert.deepEqual(code("README.th.md"), code("README.md").slice(0, 1));
+});
+
 test("the guides name the current version", () => {
   const { version } = JSON.parse(read("sdk/package.json"));
   for (const path of ["docs/get-started.md", "docs/get-started.th.md"]) {
