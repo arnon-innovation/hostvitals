@@ -1,0 +1,13 @@
+# Settings for hostvitals-agent, one "name = value" per line.
+# Check them:  sudo -u hostvitals-agent hostvitals-agent --check
+# Apply them:  sudo systemctl restart hostvitals-agent
+
+# Only this machine can connect. To accept other machines, use 0.0.0.0:9443
+# and set both TLS files. The user hostvitals-agent must be able to read them.
+listen = 127.0.0.1:9443
+#tls-cert = /etc/hostvitals-agent/tls.crt
+#tls-key = /etc/hostvitals-agent/tls.key
+
+# Accept other machines without TLS. The token and all values can then be read
+# on the way. Use it only behind a VPN or a proxy.
+#allow-insecure = true
