@@ -4,7 +4,7 @@ For maintainers.
 
 ## Before the first release
 
-1. Create the public repository, push, and see that CI passes. CI has never run on GitHub yet.
+1. See that CI passes on the `hostvitals` branch.
 2. In the repository's settings, turn on private vulnerability reporting. [SECURITY.md](../SECURITY.md) relies on it.
 3. Create the key that signs releases, give it a passphrase, and keep a copy offline:
 
