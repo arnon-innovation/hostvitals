@@ -12,7 +12,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends build-essential
 COPY .ruby-version Gemfile Gemfile.lock ./
 RUN bundle install && rm -rf "$BUNDLE_PATH"/ruby/*/cache
 COPY . .
-RUN SECRET_KEY_BASE_DUMMY=1 bin/rails assets:precompile && rm -rf tmp log
+# Rails wants the address of a database here, but does not connect to it.
+RUN SECRET_KEY_BASE_DUMMY=1 DATABASE_URL=postgres://none bin/rails assets:precompile && rm -rf tmp log
 
 FROM base
 COPY --from=build /usr/local/bundle /usr/local/bundle
