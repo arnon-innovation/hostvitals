@@ -2,248 +2,227 @@
 # of editing this file, please use the migrations feature of Active Record to
 # incrementally modify your database, and then regenerate this schema definition.
 #
-# Note that this schema.rb definition is the authoritative source for your
-# database schema. If you need to create the application database on another
-# system, you should be using db:schema:load, not running all the migrations
-# from scratch. The latter is a flawed and unsustainable approach (the more migrations
-# you'll amass, the slower it'll run and the greater likelihood for issues).
+# This file is the source Rails uses to define your schema when running `bin/rails
+# db:schema:load`. When creating a new database, `bin/rails db:schema:load` tends to
+# be faster and is potentially less error prone than running all of your
+# migrations from scratch. Old migrations may fail to apply correctly if those
+# migrations use external dependencies or application code.
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema.define(version: 20160130050947) do
-
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000300) do
   # These are extensions that must be enabled in order to support this database
-  enable_extension "plpgsql"
+  enable_extension "pg_catalog.plpgsql"
 
   create_table "accounts", force: :cascade do |t|
-    t.string   "email",                  limit: 255, default: "",    null: false
-    t.string   "encrypted_password",     limit: 255, default: "",    null: false
-    t.string   "name",                   limit: 255, default: "",    null: false
-    t.boolean  "admin",                              default: false
-    t.string   "reset_password_token",   limit: 255
+    t.string "email", default: "", null: false
+    t.string "encrypted_password", default: "", null: false
+    t.string "name", default: "", null: false
+    t.boolean "admin", default: false, null: false
+    t.string "reset_password_token"
     t.datetime "reset_password_sent_at"
     t.datetime "remember_created_at"
-    t.integer  "sign_in_count",                      default: 0,     null: false
+    t.integer "sign_in_count", default: 0, null: false
     t.datetime "current_sign_in_at"
     t.datetime "last_sign_in_at"
-    t.string   "current_sign_in_ip",     limit: 255
-    t.string   "last_sign_in_ip",        limit: 255
-    t.string   "confirmation_token",     limit: 255
-    t.datetime "confirmed_at"
-    t.datetime "confirmation_sent_at"
-    t.string   "unconfirmed_email",      limit: 255
-    t.datetime "created_at"
-    t.datetime "updated_at"
-    t.index ["email"], name: "index_accounts_on_email", unique: true, using: :btree
-    t.index ["reset_password_token"], name: "index_accounts_on_reset_password_token", unique: true, using: :btree
-  end
-
-  create_table "arps", force: :cascade do |t|
-    t.integer  "server_id"
-    t.string   "address",    limit: 255
-    t.string   "hw_type",    limit: 255
-    t.string   "hw_address", limit: 255
-    t.string   "flags",      limit: 255
-    t.string   "mask",       limit: 255
-    t.datetime "created_at",             null: false
-    t.datetime "updated_at",             null: false
-    t.index ["server_id"], name: "index_arps_on_server_id", using: :btree
-  end
-
-  create_table "bandwidths", force: :cascade do |t|
-    t.integer  "server_id"
-    t.string   "interface",  limit: 255
-    t.string   "tx",         limit: 255
-    t.string   "rx",         limit: 255
-    t.datetime "created_at",             null: false
-    t.datetime "updated_at",             null: false
-    t.index ["server_id"], name: "index_bandwidths_on_server_id", using: :btree
-  end
-
-  create_table "bloggy_posts", force: :cascade do |t|
-    t.integer  "posts_revision_id"
-    t.boolean  "published"
-    t.datetime "created_at"
-    t.datetime "updated_at"
-  end
-
-  create_table "bloggy_posts_revisions", force: :cascade do |t|
-    t.string   "title"
-    t.text     "content"
-    t.string   "url"
-    t.integer  "user_id"
-    t.integer  "post_id"
-    t.datetime "published_at"
-    t.datetime "created_at"
-    t.datetime "updated_at"
-    t.index ["id"], name: "index_bloggy_posts_revisions_on_id", unique: true, using: :btree
-    t.index ["post_id"], name: "index_bloggy_posts_revisions_on_post_id", using: :btree
-    t.index ["published_at"], name: "index_bloggy_posts_revisions_on_published_at", using: :btree
-  end
-
-  create_table "bloggy_tags", force: :cascade do |t|
-    t.string "name"
-  end
-
-  create_table "bloggy_users", force: :cascade do |t|
-    t.string   "name"
-    t.string   "email"
-    t.string   "password_digest"
-    t.datetime "created_at"
-    t.datetime "updated_at"
-  end
-
-  create_table "cpus", force: :cascade do |t|
-    t.integer  "server_id"
-    t.string   "architecture",        limit: 255
-    t.string   "cpu_op_mode_s",       limit: 255
-    t.string   "byte_order",          limit: 255
-    t.string   "cpu_s",               limit: 255
-    t.string   "on_line_cpu_s_list",  limit: 255
-    t.string   "thread_s_per_core",   limit: 255
-    t.string   "core_s_per_socket",   limit: 255
-    t.string   "socket_s",            limit: 255
-    t.string   "numa_node_s",         limit: 255
-    t.string   "vendor_id",           limit: 255
-    t.string   "cpu_family",          limit: 255
-    t.string   "model",               limit: 255
-    t.string   "m_name",              limit: 255
-    t.string   "stepping",            limit: 255
-    t.string   "cpu_mhz",             limit: 255
-    t.string   "bogo_mips",           limit: 255
-    t.string   "virtualization",      limit: 255
-    t.string   "hypervisor_vendor",   limit: 255
-    t.string   "virtualization_type", limit: 255
-    t.string   "l1d_cache",           limit: 255
-    t.string   "l1i_cache",           limit: 255
-    t.string   "l2_cache",            limit: 255
-    t.string   "numa_node0_cpu_s",    limit: 255
-    t.datetime "created_at",                      null: false
-    t.datetime "updated_at",                      null: false
-    t.index ["server_id"], name: "index_cpus_on_server_id", using: :btree
-  end
-
-  create_table "disks", force: :cascade do |t|
-    t.integer  "server_id"
-    t.string   "file_system",  limit: 255
-    t.string   "size",         limit: 255
-    t.string   "used",         limit: 255
-    t.string   "avail",        limit: 255
-    t.string   "used_percent", limit: 255
-    t.string   "mounted",      limit: 255
-    t.datetime "created_at",               null: false
-    t.datetime "updated_at",               null: false
-    t.index ["server_id"], name: "index_disks_on_server_id", using: :btree
-  end
-
-  create_table "ios", force: :cascade do |t|
-    t.integer  "server_id"
-    t.string   "device",      limit: 255
-    t.string   "reads",       limit: 255
-    t.string   "writes",      limit: 255
-    t.string   "in_progress", limit: 255
-    t.string   "time_in_io",  limit: 255
-    t.datetime "created_at",              null: false
-    t.datetime "updated_at",              null: false
-    t.index ["server_id"], name: "index_ios_on_server_id", using: :btree
-  end
-
-  create_table "load_avgs", force: :cascade do |t|
-    t.integer  "server_id"
-    t.string   "one_min_avg",     limit: 255
-    t.string   "five_min_avg",    limit: 255
-    t.string   "fifteen_min_avg", limit: 255
-    t.datetime "created_at",                  null: false
-    t.datetime "updated_at",                  null: false
-    t.index ["server_id"], name: "index_load_avgs_on_server_id", using: :btree
-  end
-
-  create_table "memories", force: :cascade do |t|
-    t.integer  "server_id"
-    t.string   "mem_total",          limit: 255
-    t.string   "mem_free",           limit: 255
-    t.string   "mem_available",      limit: 255
-    t.string   "buffers",            limit: 255
-    t.string   "cached",             limit: 255
-    t.string   "swap_cached",        limit: 255
-    t.string   "active",             limit: 255
-    t.string   "inactive",           limit: 255
-    t.string   "active_anon",        limit: 255
-    t.string   "inactive_anon",      limit: 255
-    t.string   "active_file",        limit: 255
-    t.string   "inactive_file",      limit: 255
-    t.string   "unevictable",        limit: 255
-    t.string   "mlocked",            limit: 255
-    t.string   "swap_total",         limit: 255
-    t.string   "swap_free",          limit: 255
-    t.string   "dirty",              limit: 255
-    t.string   "write_back",         limit: 255
-    t.string   "anon_pages",         limit: 255
-    t.string   "mapped",             limit: 255
-    t.string   "shmem",              limit: 255
-    t.string   "slab",               limit: 255
-    t.string   "s_reclaimable",      limit: 255
-    t.string   "s_unreclaim",        limit: 255
-    t.string   "kernel_stack",       limit: 255
-    t.string   "page_tables",        limit: 255
-    t.string   "nfs_unstable",       limit: 255
-    t.string   "bounce",             limit: 255
-    t.string   "writeback_tmp",      limit: 255
-    t.string   "commit_limit",       limit: 255
-    t.string   "committed_as",       limit: 255
-    t.string   "vmalloc_total",      limit: 255
-    t.string   "vmalloc_used",       limit: 255
-    t.string   "vmalloc_chunk",      limit: 255
-    t.string   "hardware_corrupted", limit: 255
-    t.string   "anon_huge_pages",    limit: 255
-    t.string   "cma_total",          limit: 255
-    t.string   "cma_free",           limit: 255
-    t.string   "huge_pages_total",   limit: 255
-    t.string   "huge_pages_free",    limit: 255
-    t.string   "huge_pages_rsvd",    limit: 255
-    t.string   "huge_pages_surp",    limit: 255
-    t.string   "hugepagesize",       limit: 255
-    t.string   "direct_map_4k",      limit: 255
-    t.string   "direct_map_2M",      limit: 255
-    t.string   "direct_map_1G",      limit: 255
-    t.datetime "created_at",                     null: false
-    t.datetime "updated_at",                     null: false
-    t.index ["server_id"], name: "index_memories_on_server_id", using: :btree
-  end
-
-  create_table "notificats", force: :cascade do |t|
-    t.integer  "account_id"
-    t.string   "subject"
-    t.string   "body"
+    t.string "current_sign_in_ip"
+    t.string "last_sign_in_ip"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["account_id"], name: "index_notificats_on_account_id", using: :btree
+    t.index ["email"], name: "index_accounts_on_email", unique: true
+    t.index ["reset_password_token"], name: "index_accounts_on_reset_password_token", unique: true
   end
 
-  create_table "posts_tags", id: false, force: :cascade do |t|
-    t.integer "post_id"
-    t.integer "tag_id"
+  create_table "alerts", force: :cascade do |t|
+    t.bigint "server_id", null: false
+    t.string "kind", null: false
+    t.string "mount"
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.index ["server_id"], name: "index_alerts_on_server_id"
+  end
+
+  create_table "readings", force: :cascade do |t|
+    t.bigint "server_id", null: false
+    t.datetime "read_at", null: false
+    t.jsonb "snapshot", null: false
+    t.index ["server_id", "read_at"], name: "index_readings_on_server_id_and_read_at"
   end
 
   create_table "servers", force: :cascade do |t|
-    t.integer  "account_id"
-    t.string   "hostname",   limit: 255
-    t.string   "os",         limit: 255
-    t.string   "uptime",     limit: 255
-    t.string   "datetime",   limit: 255
-    t.string   "ip_address", limit: 255
-    t.datetime "created_at",             null: false
-    t.datetime "updated_at",             null: false
-    t.index ["account_id"], name: "index_servers_on_account_id", using: :btree
+    t.bigint "account_id", null: false
+    t.string "name", null: false
+    t.string "url", null: false
+    t.text "token", null: false
+    t.text "certificate"
+    t.jsonb "info", default: {}, null: false
+    t.datetime "last_read_at"
+    t.string "problem"
+    t.integer "failed_reads", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "url"], name: "index_servers_on_account_id_and_url", unique: true
   end
 
-  create_table "sessions", force: :cascade do |t|
-    t.string   "session_id", limit: 255, null: false
-    t.text     "data"
-    t.datetime "created_at"
-    t.datetime "updated_at"
-    t.index ["session_id"], name: "index_sessions_on_session_id", unique: true, using: :btree
-    t.index ["updated_at"], name: "index_sessions_on_updated_at", using: :btree
+  create_table "solid_queue_batch_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "batch_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["batch_id"], name: "index_solid_queue_batch_executions_on_batch_id"
+    t.index ["job_id"], name: "index_solid_queue_batch_executions_on_job_id", unique: true
   end
 
+  create_table "solid_queue_batches", force: :cascade do |t|
+    t.string "active_job_batch_id"
+    t.string "description"
+    t.text "on_finish"
+    t.text "on_success"
+    t.text "on_failure"
+    t.text "metadata"
+    t.integer "total_jobs", default: 0, null: false
+    t.integer "completed_jobs", default: 0, null: false
+    t.integer "failed_jobs", default: 0, null: false
+    t.datetime "enqueued_at"
+    t.datetime "finished_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["active_job_batch_id"], name: "index_solid_queue_batches_on_active_job_batch_id", unique: true
+    t.index ["finished_at"], name: "index_solid_queue_batches_on_finished_at"
+  end
+
+  create_table "solid_queue_blocked_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.string "concurrency_key", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["concurrency_key", "priority", "job_id"], name: "index_solid_queue_blocked_executions_for_release"
+    t.index ["expires_at", "concurrency_key"], name: "index_solid_queue_blocked_executions_for_maintenance"
+    t.index ["job_id"], name: "index_solid_queue_blocked_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_claimed_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.bigint "process_id"
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_claimed_executions_on_job_id", unique: true
+    t.index ["process_id", "job_id"], name: "index_solid_queue_claimed_executions_on_process_id_and_job_id"
+  end
+
+  create_table "solid_queue_failed_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.text "error"
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_failed_executions_on_job_id", unique: true
+  end
+
+  create_table "solid_queue_jobs", force: :cascade do |t|
+    t.string "queue_name", null: false
+    t.string "class_name", null: false
+    t.text "arguments"
+    t.integer "priority", default: 0, null: false
+    t.string "active_job_id"
+    t.datetime "scheduled_at"
+    t.datetime "finished_at"
+    t.string "concurrency_key"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "batch_id"
+    t.index ["active_job_id"], name: "index_solid_queue_jobs_on_active_job_id"
+    t.index ["batch_id"], name: "index_solid_queue_jobs_on_batch_id"
+    t.index ["class_name"], name: "index_solid_queue_jobs_on_class_name"
+    t.index ["finished_at"], name: "index_solid_queue_jobs_on_finished_at"
+    t.index ["queue_name", "finished_at"], name: "index_solid_queue_jobs_for_filtering"
+    t.index ["scheduled_at", "finished_at"], name: "index_solid_queue_jobs_for_alerting"
+  end
+
+  create_table "solid_queue_pauses", force: :cascade do |t|
+    t.string "queue_name", null: false
+    t.datetime "created_at", null: false
+    t.index ["queue_name"], name: "index_solid_queue_pauses_on_queue_name", unique: true
+  end
+
+  create_table "solid_queue_processes", force: :cascade do |t|
+    t.string "kind", null: false
+    t.datetime "last_heartbeat_at", null: false
+    t.bigint "supervisor_id"
+    t.integer "pid", null: false
+    t.string "hostname"
+    t.text "metadata"
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.index ["last_heartbeat_at"], name: "index_solid_queue_processes_on_last_heartbeat_at"
+    t.index ["name", "supervisor_id"], name: "index_solid_queue_processes_on_name_and_supervisor_id", unique: true
+    t.index ["supervisor_id"], name: "index_solid_queue_processes_on_supervisor_id"
+  end
+
+  create_table "solid_queue_ready_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_ready_executions_on_job_id", unique: true
+    t.index ["priority", "job_id"], name: "index_solid_queue_poll_all"
+    t.index ["queue_name", "priority", "job_id"], name: "index_solid_queue_poll_by_queue"
+  end
+
+  create_table "solid_queue_recurring_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "task_key", null: false
+    t.datetime "run_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_recurring_executions_on_job_id", unique: true
+    t.index ["task_key", "run_at"], name: "index_solid_queue_recurring_executions_on_task_key_and_run_at", unique: true
+  end
+
+  create_table "solid_queue_recurring_tasks", force: :cascade do |t|
+    t.string "key", null: false
+    t.string "schedule", null: false
+    t.string "command", limit: 2048
+    t.string "class_name"
+    t.text "arguments"
+    t.string "queue_name"
+    t.integer "priority", default: 0
+    t.boolean "static", default: true, null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_solid_queue_recurring_tasks_on_key", unique: true
+    t.index ["static"], name: "index_solid_queue_recurring_tasks_on_static"
+  end
+
+  create_table "solid_queue_scheduled_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
+    t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "scheduled_at", null: false
+    t.datetime "created_at", null: false
+    t.index ["job_id"], name: "index_solid_queue_scheduled_executions_on_job_id", unique: true
+    t.index ["scheduled_at", "priority", "job_id"], name: "index_solid_queue_dispatch_all"
+  end
+
+  create_table "solid_queue_semaphores", force: :cascade do |t|
+    t.string "key", null: false
+    t.integer "value", default: 1, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["expires_at"], name: "index_solid_queue_semaphores_on_expires_at"
+    t.index ["key", "value"], name: "index_solid_queue_semaphores_on_key_and_value"
+    t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
+  end
+
+  add_foreign_key "alerts", "servers", on_delete: :cascade
+  add_foreign_key "readings", "servers", on_delete: :cascade
+  add_foreign_key "servers", "accounts"
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
+  add_foreign_key "solid_queue_batch_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_blocked_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_claimed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_failed_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
 end

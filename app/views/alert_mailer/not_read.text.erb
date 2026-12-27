@@ -1,0 +1,8 @@
+<%= @name %> could not be read <%= Alert::FAILED_READS %> times in a row, last at <%= utc(@alert.started_at) %>.
+
+What is wrong: <%= t(@problem, scope: :agent_problems) %>
+Address: <%= @server.url %>
+Last reading: <%= utc(@server.last_read_at) %>
+
+You get one more email when it can be read again.
+<%= dashboard_url(server: @server.id) %>

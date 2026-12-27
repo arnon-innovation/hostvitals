@@ -1,15 +1,149 @@
-/*
- * This is a manifest file that'll be compiled into application.css, which will include all the files
- * listed below.
- *
- * Any CSS and SCSS file within this directory, lib/assets/stylesheets, vendor/assets/stylesheets,
- * or any plugin's vendor/assets/stylesheets directory can be referenced here using a relative path.
- *
- * You're free to add application-wide styles to this file and they'll appear at the bottom of the
- * compiled file so the styles you add here take precedence over styles defined in any other CSS/SCSS
- * files in this directory. Styles in this file should be added after the last require_* statement.
- * It is generally better to create a new file per style scope.
- *
- *= require_tree .
- *= require_self
- */
+/* The colors of the first version, from 2014. */
+:root {
+  --accent: #117a65;
+  --dark: #2c3e50;
+  --panel: #ecf0f1;
+  --page: #bdc3c7;
+  --problem: #a93226;
+  /* The two lines of a chart. People who see colors differently can tell them apart too. */
+  --first: #2a78d6;
+  --second: #eb6834;
+  --grid: #e3e7e8;
+  --muted: #5d6d7e;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: var(--dark);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--page); line-height: 1.5; }
+a { color: var(--accent); }
+h1 { font-size: 1.4rem; margin: 0 0 1rem; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.brand { font-size: 1.8rem; font-weight: 500; color: var(--dark); text-decoration: none; margin: 0; }
+.message { background: #fff; border-left: 4px solid var(--accent); padding: .6rem .8rem; margin: 0 0 1rem; }
+.message.problem { border-color: var(--problem); }
+ul.message { list-style-position: inside; }
+
+input[type="email"], input[type="password"], input[type="text"], textarea { width: 100%; padding: .55rem; font: inherit; border: 1px solid #7f8c8d; border-radius: 4px; }
+label { display: block; margin: .8rem 0 .2rem; }
+label.check { display: flex; gap: .5rem; align-items: center; }
+button, input[type="submit"], .button { display: inline-block; text-decoration: none; font: inherit; padding: .55rem 1rem; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }
+form > input[type="submit"] { width: 100%; margin-top: 1rem; }
+button.quiet { background: none; color: var(--dark); border-color: transparent; text-decoration: underline; }
+
+.card { width: min(22rem, calc(100vw - 2rem)); margin: 10vh auto; padding: 1.5rem; background: var(--panel); border: 1px solid rgb(0 0 0 / .3); border-radius: 15px; }
+.card .brand { text-align: center; margin-bottom: 1rem; }
+
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; padding: .8rem 1.2rem; }
+.who { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; overflow-wrap: anywhere; }
+.frame { display: flex; min-height: calc(100vh - 5rem); margin: 0 1.2rem; border-radius: 15px 15px 0 0; overflow: hidden; background: #fff; }
+.frame nav { background: var(--dark); padding: 1rem 0; min-width: 7rem; }
+.frame nav a, .frame nav span { display: block; padding: .6rem 1rem; color: var(--panel); text-decoration: none; }
+.frame nav [aria-current] { background: var(--accent); color: #fff; }
+.frame main { flex: 1; padding: 1.2rem; min-width: 0; }
+.panel { background: var(--panel); border-radius: 4px; padding: 1rem; }
+
+.heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.heading h1 { margin: 0; }
+h2 { font-size: 1.1rem; margin: 2rem 0 .5rem; }
+.settings { max-width: 34rem; }
+textarea, code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .85em; }
+small { display: block; }
+button.danger { background: var(--problem); border-color: var(--problem); }
+
+.scroll { overflow-x: auto; position: relative; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--page); vertical-align: top; }
+thead th { background: var(--panel); }
+.problem:not(.message) { color: var(--problem); }
+.hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+
+h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.note { color: var(--muted); font-size: .85rem; margin: 0 0 .8rem; }
+.heading h2 { margin: 0; }
+section + section { margin-top: 2.5rem; }
+.link { display: block; overflow-wrap: anywhere; user-select: all; }
+td, tbody th { overflow-wrap: anywhere; }
+tbody th small { font-weight: normal; color: var(--muted); }
+.cards tbody th { min-width: 11rem; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.filters label { margin: 0; }
+select { font: inherit; padding: .45rem; max-width: 100%; border: 1px solid #7f8c8d; border-radius: 4px; background: #fff; color: inherit; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: .8rem; }
+.tile { background: var(--panel); border-radius: 4px; padding: .8rem 1rem; margin: 0; }
+.tile h3 { margin: 0; font-weight: normal; }
+.tile .value { font-size: 1.8rem; font-weight: 600; margin: 0; line-height: 1.3; }
+.tile dl { margin: .3rem 0; }
+.tile dl div { display: grid; grid-template-columns: 5.5rem 1fr; }
+.tile dd { margin: 0; font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .3rem 1rem; margin: 0; }
+.facts div { min-width: 0; }
+.facts dt { color: var(--muted); font-size: .85rem; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.bar { display: block; width: 100%; height: 8px; margin: .2rem 0; }
+.bar .track { fill: #cfdbec; }
+.bar .fill { fill: var(--first); }
+.bar.full .track { fill: #ecd0cd; }
+.bar.full .fill { fill: var(--problem); }
+td.ratio { min-width: 7rem; }
+
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.scroll + .charts { margin-top: 1.5rem; }
+.chart { margin: 0; min-width: 0; break-inside: avoid; }
+.chart figcaption { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-bottom: .6rem; }
+.chart .title { font-weight: 600; overflow-wrap: anywhere; }
+.chart .key { width: 1.2rem; height: .7rem; margin-right: .3rem; }
+.chart .empty { background: var(--panel); border-radius: 4px; padding: 1rem; margin: 0; }
+time-chart { display: grid; grid-template-columns: 4.5rem 1fr; column-gap: .5rem; }
+.scale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; height: 9rem; }
+/* Without a height of its own, each number sits in the middle of its line. */
+.scale span { height: 0; line-height: 0; }
+.scale, .times { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.plot { position: relative; height: 9rem; touch-action: pan-y; }
+.plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart path, .key line { fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--page); stroke-width: 1; }
+.chart .area { fill: var(--first); fill-opacity: .1; stroke: none; }
+.chart path.s1, .key .s1 { stroke: var(--first); }
+.chart path.s2, .key .s2 { stroke: var(--second); }
+.times { grid-column: 2; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: .3rem; }
+.times :nth-child(2) { text-align: center; }
+.times :nth-child(3) { text-align: right; }
+time-chart details { grid-column: 1 / -1; font-size: .85rem; }
+time-chart details .scroll { max-height: 16rem; overflow: auto; }
+time-chart details :is(th, td) { padding: .2rem .5rem; font-variant-numeric: tabular-nums; }
+.cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); pointer-events: none; }
+.readout { position: absolute; top: .3rem; z-index: 1; padding: .3rem .6rem; background: #fff; border: 1px solid var(--page); border-radius: 4px; font-size: .85rem; white-space: nowrap; pointer-events: none; }
+.readout i { display: inline-block; width: .8rem; height: 2px; margin-right: .3rem; vertical-align: middle; }
+.readout .s1 { background: var(--first); }
+.readout .s2 { background: var(--second); }
+
+@media (max-width: 40rem) {
+  .frame { flex-direction: column; margin: 0; border-radius: 0; }
+  .frame nav { display: flex; padding: 0; }
+  .frame nav a { flex: 1; text-align: center; padding: .7rem .3rem; }
+  .frame main { padding: 1rem; }
+
+  /* Each row becomes a block with the names of its columns, so nothing is cut off at the side. */
+  .cards thead { display: none; }
+  .cards, .cards tbody, .cards tr, .cards th, .cards td { display: block; }
+  .cards tr { border-bottom: 1px solid var(--page); padding: .6rem 0; }
+  .cards :is(th, td) { border: 0; padding: .15rem 0; }
+  .cards td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+}
+
+@media print {
+  body { background: none; }
+  .top, .frame nav, .no-print, .message:not(.problem), time-chart details, .cursor, .readout { display: none; }
+  .frame { display: block; margin: 0; overflow: visible; border-radius: 0; }
+  .frame main { padding: 0; }
+  .scroll { overflow: visible; }
+  .charts { grid-template-columns: 1fr 1fr; }
+  h2, h3 { break-after: avoid; }
+  tr { break-inside: avoid; }
+}

@@ -1,0 +1,4 @@
+<%= @name %> can be read again since <%= utc(@alert.ended_at) %>.
+
+The email about the problem was from <%= utc(@alert.started_at) %>. There are no values of the time between.
+<%= dashboard_url(server: @server.id) %>

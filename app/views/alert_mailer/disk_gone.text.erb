@@ -1,0 +1,4 @@
+The disk <%= @mount %> of <%= @name %> was no longer mounted at <%= utc(@alert.ended_at) %>.
+
+It was almost full since <%= utc(@alert.started_at) %>. If you did not remove it, check the server.
+<%= dashboard_url(server: @server.id) %>

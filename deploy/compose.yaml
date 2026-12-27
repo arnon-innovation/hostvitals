@@ -1,0 +1,58 @@
+# Runs the web app on a server. docs/install-web.md describes how, and what belongs in the file .env.
+name: hostvitals
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: hostvitals
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?is missing in .env}
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U postgres -h 127.0.0.1
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  app:
+    image: hostvitals-web
+    build: ..
+    restart: unless-stopped
+    environment:
+      APP_HOST: ${APP_HOST:?is missing in .env}
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?is missing in .env}
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@db/hostvitals
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-hostvitals@${APP_HOST}}
+    ports:
+      - 127.0.0.1:3000:3000 # only for a proxy on this server
+    security_opt: [ "no-new-privileges:true" ]
+    cap_drop: [ ALL ]
+    depends_on:
+      db:
+        condition: service_healthy
+    logging: *logging
+
+  # Answers on the internet. It gets a certificate for APP_HOST by itself, and renews it.
+  https:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${APP_HOST} --to app:3000
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - https:/data
+    depends_on:
+      app:
+        condition: service_healthy
+    logging: *logging
+
+volumes:
+  db:
+  https:

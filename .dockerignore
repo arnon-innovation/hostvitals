@@ -1,0 +1,15 @@
+# Only what the running app needs. The agent, the SDK, the documents and files with secrets stay out.
+*
+!/.ruby-version
+!/Gemfile
+!/Gemfile.lock
+!/Rakefile
+!/config.ru
+!/app
+!/bin
+!/config
+!/db
+!/lib
+!/public
+/config/*.key
+/public/assets

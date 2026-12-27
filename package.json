@@ -1,0 +1,28 @@
+{
+  "name": "hostvitals-workspace",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "sdk"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "mock": "node mock-agent/cli.js",
+    "test": "node --test \"api/test/*.test.js\"",
+    "test:e2e": "node --test agent/e2e/e2e.test.js",
+    "test:sdk": "npm test -w sdk",
+    "test:sdk:e2e": "sdk/test/e2e.sh",
+    "test:web:e2e": "test/e2e.sh",
+    "test:guide": "docs/test-guide.sh",
+    "test:guide:web": "docs/test-install-web.sh"
+  },
+  "devDependencies": {
+    "@seriousme/openapi-schema-validator": "^2.12.0",
+    "ajv": "^8.21.0",
+    "ajv-formats": "^3.0.1",
+    "yaml": "^2.9.1"
+  }
+}
