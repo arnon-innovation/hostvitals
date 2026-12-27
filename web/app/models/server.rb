@@ -1,5 +1,6 @@
 class Server < ApplicationRecord
   CONNECTION = %w[url token certificate].freeze
+  LATE = 3.minutes
 
   belongs_to :account
   has_many :readings # the database deletes them together with the server
@@ -17,6 +18,11 @@ class Server < ApplicationRecord
   validates :token, format: { with: /\A[\x21-\x7e]*\z/, message: "has a space or another character that a token cannot have" }
   validates :certificate, length: { maximum: 20_000 }
   validate :certificate_is_readable
+
+  def latest_reading = readings.find_by(read_at: last_read_at)
+
+  # Why there is no current reading, or nil. The queue may have stopped, and then nothing else would say so.
+  def state = problem || ("not_read" if last_read_at < LATE.ago)
 
   # Saves only when the agent answers, so that a mistake shows at once. Keeps the answer as a reading.
   def connect_and_save

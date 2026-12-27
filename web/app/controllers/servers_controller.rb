@@ -7,6 +7,7 @@ class ServersController < ApplicationController
 
   def index
     @servers = current_account.servers.order(:name, :id)
+    @readings = Reading.latest.where(server: @servers.unscope(:order)).index_by(&:server_id)
   end
 
   def new
@@ -27,7 +28,7 @@ class ServersController < ApplicationController
 
   def destroy
     @server.destroy!
-    redirect_to root_path, status: :see_other, notice: "#{@server.name} was removed."
+    redirect_to setting_path, status: :see_other, notice: "#{@server.name} was removed."
   end
 
   private

@@ -74,7 +74,7 @@ class ServersTest < ActionDispatch::IntegrationTest
     create_server(fake_agent)
     sign_in
     delete server_path(Server.sole)
-    assert_redirected_to root_path
+    assert_redirected_to setting_path
     assert_equal 0, Server.count
   end
 
@@ -90,7 +90,7 @@ class ServersTest < ActionDispatch::IntegrationTest
     create_server(fake_agent, name: "<script>alert(1)</script>")
     sign_in
     get root_path
-    assert_select "tbody th", "<script>alert(1)</script>"
+    assert_select "tbody th a", "<script>alert(1)</script>"
     assert_select "tbody script", 0
   end
 

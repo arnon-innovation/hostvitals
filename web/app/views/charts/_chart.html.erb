@@ -1,0 +1,48 @@
+<%# locals: (title:, history:, series:, values:, write:, top:) -%>
+<% times = history.times %>
+<% range = values.any? ? "Lowest #{write.(values.min)}, highest #{write.(values.max)}." : "No data." %>
+<figure class="chart">
+  <figcaption>
+    <span class="title"><%= title %></span>
+    <% if series.many? %>
+      <% series.each_key.with_index(1) do |name, number| %>
+        <span class="legend"><svg class="key" aria-hidden="true"><line class="s<%= number %>" x1="0" x2="100%" y1="50%" y2="50%" /></svg><%= name %></span>
+      <% end %>
+    <% end %>
+  </figcaption>
+  <% if values.empty? %>
+    <p class="empty">No data in this period</p>
+  <% else %>
+    <time-chart>
+      <div class="scale" aria-hidden="true"><span><%= write.(top) %></span><span><%= write.(top / 2) %></span><span><%= write.(0) %></span></div>
+      <div class="plot" role="img" tabindex="0" aria-label="<%= title %>, <%= history.period.label.downcase %>. <%= range %>">
+        <svg viewBox="0 0 <%= times.size - 1 %> 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="grid" d="M0 0H<%= times.size - 1 %>M0 50H<%= times.size - 1 %>" />
+          <path class="axis" d="M0 100H<%= times.size - 1 %>" />
+          <% if series.one? %><path class="area" d="<%= area_path(series.values.first, top) %>" /><% end %>
+          <% series.each_value.with_index(1) do |own, number| %>
+            <path class="s<%= number %>" d="<%= line_path(own, top) %>" />
+          <% end %>
+        </svg>
+        <div class="cursor" hidden></div>
+        <div class="readout" aria-live="polite" hidden></div>
+      </div>
+      <div class="times" aria-hidden="true">
+        <% [ times.first, times[times.size / 2], times.last ].each do |time| %><span><%= chart_time(time, history.period, short: true) %></span><% end %>
+      </div>
+      <details>
+        <summary>Table</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="<%= title %>, as a table">
+          <table>
+            <thead><tr><th scope="col">From</th><% series.each_key do |name| %><th scope="col"><%= name %></th><% end %></tr></thead>
+            <tbody>
+              <% times.each_with_index do |time, index| %>
+                <tr><th scope="row"><%= chart_time(time, history.period) %></th><% series.each_value do |own| %><td><%= write.(own[index]) %></td><% end %></tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </time-chart>
+  <% end %>
+</figure>

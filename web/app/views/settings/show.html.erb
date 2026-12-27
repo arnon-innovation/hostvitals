@@ -1,0 +1,75 @@
+<% content_for :title, "Setting" %>
+<h1>Setting</h1>
+
+<section aria-labelledby="servers">
+  <div class="heading">
+    <h2 id="servers">Servers</h2>
+    <%= link_to "Add server", new_server_path, class: "button" %>
+  </div>
+  <% if @servers.empty? %>
+    <p>No servers yet.</p>
+  <% else %>
+    <table class="cards">
+      <thead><tr><th>Name</th><th>Address</th><th><span class="hidden">Change</span></th></tr></thead>
+      <tbody>
+        <% @servers.each do |server| %>
+          <tr>
+            <th scope="row"><%= server.name %></th>
+            <td data-label="Address"><%= server.url %></td>
+            <td><%= link_to "Edit or remove", edit_server_path(server), aria: { label: "Edit or remove #{server.name}" } %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  <% end %>
+</section>
+
+<section aria-labelledby="you">
+  <h2 id="you">Your account</h2>
+  <%= render "accounts/shared/errors", resource: @account %>
+  <%= form_with model: @account, scope: :account, url: setting_path, method: :patch, class: "settings" do |f| %>
+    <%= f.label :name %>
+    <%= f.text_field :name, maxlength: 100, autocomplete: "name" %>
+    <%= f.label :email %>
+    <%= f.email_field :email, required: true, autocomplete: "email" %>
+    <%= f.label :password, "New password" %>
+    <%= f.password_field :password, autocomplete: "new-password", minlength: Devise.password_length.min, aria: { describedby: "password_help" } %>
+    <small id="password_help">Leave it empty to keep your password. A new one has at least <%= Devise.password_length.min %> characters.</small>
+    <%= f.label :password_confirmation, "New password again" %>
+    <%= f.password_field :password_confirmation, autocomplete: "new-password" %>
+    <%= f.label :current_password, "Current password" %>
+    <%= f.password_field :current_password, required: true, autocomplete: "current-password", aria: { describedby: "current_help" } %>
+    <small id="current_help">Needed for every change.</small>
+    <%= f.submit "Save" %>
+  <% end %>
+</section>
+
+<% if @accounts %>
+  <section aria-labelledby="accounts">
+    <h2 id="accounts">Accounts</h2>
+    <p>Only administrators see this. Each account sees only its own servers.</p>
+    <% if (invitation = flash[:invitation]) %>
+      <div class="message" role="status">
+        <p>Send this link to <%= invitation["email"] %>. It works once, for <%= distance_of_time_in_words(Devise.reset_password_within) %>, and is not shown again.</p>
+        <code class="link"><%= invitation["link"] %></code>
+      </div>
+    <% end %>
+    <table class="cards">
+      <thead><tr><th>Email</th><th>Name</th><th>Last sign-in</th></tr></thead>
+      <tbody>
+        <% @accounts.each do |account| %>
+          <tr>
+            <th scope="row"><%= account.email %><% if account.admin? %><small>Administrator</small><% end %></th>
+            <td data-label="Name"><%= account.name.presence || "–" %></td>
+            <td data-label="Last sign-in"><%= account.current_sign_in_at ? time_ago(account.current_sign_in_at) : "Never" %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <%= form_with url: accounts_path, scope: :account, class: "settings" do |f| %>
+      <%= f.label :email, "Email of a new account", for: "new_email" %>
+      <%= f.email_field :email, value: nil, id: "new_email", required: true, autocomplete: "off" %>
+      <%= f.submit "Add account" %>
+    <% end %>
+  </section>
+<% end %>

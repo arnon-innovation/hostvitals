@@ -1,0 +1,18 @@
+<%# locals: (title:, rows:, name:, heading:, columns:) -%>
+<h3><%= title %></h3>
+<% if rows.blank? %>
+  <p><%= rows ? "None" : ValuesHelper::NO_DATA %></p>
+<% else %>
+  <table class="cards">
+    <thead><tr><th><%= heading %></th><% columns.each_key do |label| %><th><%= label %> now</th><% end %><% columns.each_key do |label| %><th><%= label %> since start</th><% end %></tr></thead>
+    <tbody>
+      <% rows.each do |row| %>
+        <tr>
+          <th scope="row"><%= text(row[name]) %></th>
+          <% columns.each do |label, field| %><td data-label="<%= label %> now"><%= rate(row["#{field}PerSecond"]) %></td><% end %>
+          <% columns.each do |label, field| %><td data-label="<%= label %> since start"><%= bytes(row["#{field}Total"]) %></td><% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% end %>

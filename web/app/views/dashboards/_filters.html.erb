@@ -1,0 +1,8 @@
+<%# locals: (path:, servers:, server:, periods:, period:) -%>
+<%= form_with url: path, method: :get, class: "filters" do |f| %>
+  <%= f.label :server %>
+  <%= f.select :server, options_from_collection_for_select(servers, :id, :name, server.id) %>
+  <%= f.label :period %>
+  <%= f.select :period, options_from_collection_for_select(periods, :name, :label, period.name) %>
+  <noscript><%= f.submit "Show", name: nil %></noscript>
+<% end %>

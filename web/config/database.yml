@@ -2,6 +2,8 @@ default: &default
   adapter: postgresql
   encoding: unicode
   max_connections: <%= ENV.fetch("DATABASE_CONNECTIONS", 15) %> # more than the threads in puma.rb and in queue.yml
+  variables: &variables
+    jit: "off" # preparing the queries of the charts would take longer than running them
   <% if ENV["DATABASE_HOST"] %>
   host: <%= ENV["DATABASE_HOST"] %>
   username: postgres
@@ -18,3 +20,4 @@ test:
 
 production:
   url: <%= ENV["DATABASE_URL"] %>
+  variables: *variables

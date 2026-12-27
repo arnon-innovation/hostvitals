@@ -1,7 +1,7 @@
 require "test_helper"
 
 # Run by test/e2e.sh, with the real agent in AGENT and one mock agent for each name in SCENARIOS.
-class AgentsTest < ActiveSupport::TestCase
+class AgentsTest < ActionDispatch::IntegrationTest
   include ActiveJob::TestHelper
 
   AGENT = ENV.fetch("AGENT")
@@ -47,6 +47,25 @@ class AgentsTest < ActiveSupport::TestCase
     assert_equal raw, stored
     assert_equal Socket.gethostname, server.reload.info["hostname"]
     assert_equal File.read("/proc/meminfo")[/MemTotal:\s+(\d+)/, 1].to_i * 1024, stored["memory"]["totalBytes"]
+  end
+
+  test "real agent: the dashboard shows every value, and so does the report" do
+    agent = start
+    server = accounts.servers.new(name: "real", url: agent[:url], token: agent[:token])
+    assert server.connect_and_save
+    sleep 6 # the agent only knows rates after its second measurement
+    server.read
+
+    sign_in
+    pages = [ dashboard_path, report_path(period: "day") ].map do |path|
+      get path
+      assert_response :success
+      css_select("main").text.squish
+    end
+    values = expected_values(server.reload)
+    assert_operator values.size, :>, 25
+    values.each { |value| assert_includes pages.first, value }
+    server.info.except("uptimeSeconds").each_value { |value| assert_includes pages.last, value }
   end
 
   test "real agent: with a certificate made as in the guide" do

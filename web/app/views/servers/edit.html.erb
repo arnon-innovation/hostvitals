@@ -1,7 +1,7 @@
 <% content_for :title, "Edit #{@server.name_in_database}" %>
 <h1>Edit <%= @server.name_in_database %></h1>
 <%= render "form", server: @server %>
-<p><%= link_to "Cancel", root_path %></p>
+<p><%= link_to "Cancel", setting_path %></p>
 
 <h2>Remove this server</h2>
 <p>This also deletes its history. The agent on the server keeps running.</p>

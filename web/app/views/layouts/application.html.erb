@@ -9,6 +9,7 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+    <%= yield :head %>
   </head>
   <% if account_signed_in? %>
     <body>
@@ -21,9 +22,12 @@
       </header>
       <div class="frame">
         <nav aria-label="Main">
-          <%= link_to "Index", root_path, aria: { current: ("page" if current_page?(root_path)) } %>
+          <% { "Index" => root_path, "Dashboard" => dashboard_path, "Reports" => report_path, "Setting" => setting_path }.each do |name, path| %>
+            <%= link_to name, path, aria: { current: ("page" if request.path == path) } %>
+          <% end %>
         </nav>
         <main>
+          <p class="message problem" role="alert" data-offline hidden>This page cannot reach the web app. The values may be old.</p>
           <%= render "layouts/messages" %>
           <%= yield %>
         </main>

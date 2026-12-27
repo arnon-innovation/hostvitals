@@ -5,6 +5,11 @@
   --panel: #ecf0f1;
   --page: #bdc3c7;
   --problem: #a93226;
+  /* The two lines of a chart. People who see colors differently can tell them apart too. */
+  --first: #2a78d6;
+  --second: #eb6834;
+  --grid: #e3e7e8;
+  --muted: #5d6d7e;
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
   color: var(--dark);
 }
@@ -51,10 +56,94 @@ button.danger { background: var(--problem); border-color: var(--problem); }
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--page); vertical-align: top; }
 thead th { background: var(--panel); }
-td.problem { color: var(--problem); }
+.problem:not(.message) { color: var(--problem); }
 .hidden { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+
+h3 { font-size: 1rem; margin: 1.5rem 0 .5rem; }
+.note { color: var(--muted); font-size: .85rem; margin: 0 0 .8rem; }
+.heading h2 { margin: 0; }
+section + section { margin-top: 2.5rem; }
+.link { display: block; overflow-wrap: anywhere; user-select: all; }
+td, tbody th { overflow-wrap: anywhere; }
+tbody th small { font-weight: normal; color: var(--muted); }
+.cards tbody th { min-width: 11rem; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.filters label { margin: 0; }
+select { font: inherit; padding: .45rem; max-width: 100%; border: 1px solid #7f8c8d; border-radius: 4px; background: #fff; color: inherit; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11.5rem), 1fr)); gap: .8rem; }
+.tile { background: var(--panel); border-radius: 4px; padding: .8rem 1rem; margin: 0; }
+.tile h3 { margin: 0; font-weight: normal; }
+.tile .value { font-size: 1.8rem; font-weight: 600; margin: 0; line-height: 1.3; }
+.tile dl { margin: .3rem 0; }
+.tile dl div { display: grid; grid-template-columns: 5.5rem 1fr; }
+.tile dd { margin: 0; font-weight: 600; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .3rem 1rem; margin: 0; }
+.facts div { min-width: 0; }
+.facts dt { color: var(--muted); font-size: .85rem; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.bar { display: block; width: 100%; height: 8px; margin: .2rem 0; }
+.bar .track { fill: #cfdbec; }
+.bar .fill { fill: var(--first); }
+.bar.full .track { fill: #ecd0cd; }
+.bar.full .fill { fill: var(--problem); }
+td.ratio { min-width: 7rem; }
+
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.scroll + .charts { margin-top: 1.5rem; }
+.chart { margin: 0; min-width: 0; break-inside: avoid; }
+.chart figcaption { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-bottom: .6rem; }
+.chart .title { font-weight: 600; overflow-wrap: anywhere; }
+.chart .key { width: 1.2rem; height: .7rem; margin-right: .3rem; }
+.chart .empty { background: var(--panel); border-radius: 4px; padding: 1rem; margin: 0; }
+time-chart { display: grid; grid-template-columns: 4.5rem 1fr; column-gap: .5rem; }
+.scale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; height: 9rem; }
+/* Without a height of its own, each number sits in the middle of its line. */
+.scale span { height: 0; line-height: 0; }
+.scale, .times { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.plot { position: relative; height: 9rem; touch-action: pan-y; }
+.plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.chart path, .key line { fill: none; vector-effect: non-scaling-stroke; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .axis { stroke: var(--page); stroke-width: 1; }
+.chart .area { fill: var(--first); fill-opacity: .1; stroke: none; }
+.chart path.s1, .key .s1 { stroke: var(--first); }
+.chart path.s2, .key .s2 { stroke: var(--second); }
+.times { grid-column: 2; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: .3rem; }
+.times :nth-child(2) { text-align: center; }
+.times :nth-child(3) { text-align: right; }
+time-chart details { grid-column: 1 / -1; font-size: .85rem; }
+time-chart details .scroll { max-height: 16rem; overflow: auto; }
+time-chart details :is(th, td) { padding: .2rem .5rem; font-variant-numeric: tabular-nums; }
+.cursor { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); pointer-events: none; }
+.readout { position: absolute; top: .3rem; z-index: 1; padding: .3rem .6rem; background: #fff; border: 1px solid var(--page); border-radius: 4px; font-size: .85rem; white-space: nowrap; pointer-events: none; }
+.readout i { display: inline-block; width: .8rem; height: 2px; margin-right: .3rem; vertical-align: middle; }
+.readout .s1 { background: var(--first); }
+.readout .s2 { background: var(--second); }
 
 @media (max-width: 40rem) {
   .frame { flex-direction: column; margin: 0; border-radius: 0; }
   .frame nav { display: flex; padding: 0; }
+  .frame nav a { flex: 1; text-align: center; padding: .7rem .3rem; }
+  .frame main { padding: 1rem; }
+
+  /* Each row becomes a block with the names of its columns, so nothing is cut off at the side. */
+  .cards thead { display: none; }
+  .cards, .cards tbody, .cards tr, .cards th, .cards td { display: block; }
+  .cards tr { border-bottom: 1px solid var(--page); padding: .6rem 0; }
+  .cards :is(th, td) { border: 0; padding: .15rem 0; }
+  .cards td[data-label]::before { content: attr(data-label) ": "; color: var(--muted); }
+}
+
+@media print {
+  body { background: none; }
+  .top, .frame nav, .no-print, .message:not(.problem), time-chart details, .cursor, .readout { display: none; }
+  .frame { display: block; margin: 0; overflow: visible; border-radius: 0; }
+  .frame main { padding: 0; }
+  .scroll { overflow: visible; }
+  .charts { grid-template-columns: 1fr 1fr; }
+  h2, h3 { break-after: avoid; }
+  tr { break-inside: avoid; }
 }

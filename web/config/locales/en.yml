@@ -4,6 +4,18 @@ en:
       # The original text also offers to sign up, which this app does not have.
       unauthenticated: "Sign in to continue."
 
+  number:
+    human:
+      storage_units:
+        units:
+          # 1 KiB is 1024 bytes. Rails calls that 1 KB.
+          byte: { one: B, other: B }
+          kb: KiB
+          mb: MiB
+          gb: GiB
+          tb: TiB
+          pb: PiB
+
   # Why an agent could not be read. The names are stored in servers.problem.
   agent_problems:
     unknown_name: "No server has the name in this address. Check the spelling."
@@ -16,5 +28,6 @@ en:
     token: "The agent did not accept the token. Copy it again."
     token_unreadable: "The saved token can no longer be read, because SECRET_KEY_BASE changed. Type the token again."
     busy: "Too many programs are using the same token."
+    not_read: "This app has stopped reading this server. Check that bin/jobs is running, or that READ_IN_PUMA is set."
     agent_failed: "The agent, or a proxy in front of it, reported an error."
     not_agent: "Something answered, but it is not a Hostvitals agent."

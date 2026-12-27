@@ -1,0 +1,82 @@
+<% content_for :title, [ @server&.name, "Report" ].compact.join(" · ") %>
+<% if @server.nil? %>
+  <h1>Reports</h1>
+  <%= render "dashboards/none" %>
+<% else %>
+  <div class="heading no-print">
+    <h1>Reports</h1>
+    <button type="button" data-print>Print or save as PDF</button>
+  </div>
+  <div class="no-print"><%= render "dashboards/filters", path: report_path, servers: @servers, server: @server, periods: @periods, period: @history.period %></div>
+
+  <article class="report">
+    <header>
+      <h2>Report for <%= @server.name %></h2>
+      <p>
+        <%= day_and_time(@history.from) %> to <%= day_and_time(@history.now) %> (<%= Time.zone.tzinfo.name %>)<br>
+        Made for <%= current_account.name.presence || current_account.email %>
+      </p>
+    </header>
+
+    <% read, expected = @history.coverage %>
+    <% if read.zero? %>
+      <p class="message problem">No values were read in this period.</p>
+    <% else %>
+      <p>The server was read in <%= number_with_delimiter(read) %> of <%= pluralize(number_with_delimiter(expected), "minute") %> (<%= percent(read.fdiv(expected)) %>). The averages below are about these minutes.</p>
+
+      <h3>Server at the last reading</h3>
+      <% info, now = @server.info, @reading %>
+      <dl class="facts">
+        <% { "Hostname" => text(info["hostname"]), "OS" => text(info["os"]), "Kernel" => text(info["kernel"]),
+             "Architecture" => text(info["architecture"]), "Uptime" => uptime(info["uptimeSeconds"]), "Agent" => text(info["agentVersion"]),
+             "Cores" => now&.cpu&.dig("cores") || ValuesHelper::NO_DATA, "Memory" => bytes(now&.memory&.dig("totalBytes")) }.each do |name, value| %>
+          <div><dt><%= name %></dt><dd><%= value %></dd></div>
+        <% end %>
+      </dl>
+
+      <h3>Use</h3>
+      <div class="scroll">
+        <table>
+          <thead><tr><th></th><th>Average</th><th>Lowest</th><th>Highest</th></tr></thead>
+          <tbody>
+            <% { "CPU used" => [ :cpu, :percent ], "Memory used" => [ :memory, :percent ], "Load over 1 minute" => [ :load, :decimal ] }.each do |title, (name, write)| %>
+              <% summary = @history.summaries[name] %>
+              <tr><th scope="row"><%= title %></th><% summary.to_h.each_value do |value| %><td><%= public_send(write, value) %></td><% end %></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+      <div class="charts">
+        <%= time_chart "CPU used", @history, { "Used" => @history.averages[:cpu] }, unit: :ratio %>
+        <%= time_chart "Memory used", @history, { "Used" => @history.averages[:memory] }, unit: :ratio %>
+      </div>
+
+      <% if (disks = @history.disks).any? %>
+        <h3>Disks</h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Mounted at</th><th>Size</th><th>Used at the start</th><th>Used at the end</th><th>Highest</th></tr></thead>
+            <tbody>
+              <% disks.each do |disk| %>
+                <tr><th scope="row"><%= disk.name %></th><td><%= bytes(disk.size) %></td><td><%= bytes(disk.used_first) %></td><td><%= bytes(disk.used_last) %></td><td><%= percent(disk.highest) %></td></tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+
+      <% { "Network" => [ :network, "Interface", "Received", "Sent" ], "Disk I/O" => [ :io, "Device", "Read", "Written" ] }.each do |title, (group, *headings)| %>
+        <% next if (totals = @history.totals(group)).empty? %>
+        <h3><%= title %></h3>
+        <div class="scroll">
+          <table>
+            <thead><tr><% headings.each do |heading| %><th><%= heading %></th><% end %></tr></thead>
+            <tbody>
+              <% totals.each do |name, counts| %><tr><th scope="row"><%= name %></th><% counts.each do |count| %><td><%= bytes(count) %></td><% end %></tr><% end %>
+            </tbody>
+          </table>
+        </div>
+      <% end %>
+    <% end %>
+  </article>
+<% end %>

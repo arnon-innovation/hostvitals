@@ -1,0 +1,32 @@
+<% content_for :title, [ @server&.name, "Dashboard" ].compact.join(" · ") %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<h1>Dashboard</h1>
+<% if @server.nil? %>
+  <%= render "none" %>
+<% else %>
+  <%= render "filters", path: dashboard_path, servers: @servers, server: @server, periods: @periods, period: @history.period %>
+
+  <div data-refresh>
+    <div class="heading">
+      <h2><%= @server.name %></h2>
+      <span class="state <%= "problem" if @server.state %>"><%= server_state(@server) %></span>
+    </div>
+    <% if @reading.nil? %>
+      <section class="panel"><p>No values yet.</p></section>
+    <% else %>
+      <% if @server.state %><p class="message problem">These are the last known values, from <%= time_ago(@server.last_read_at) %>.</p><% end %>
+      <%= render "values", server: @server, reading: @reading %>
+    <% end %>
+
+    <h2>History: <%= @history.period.label.downcase %></h2>
+    <p class="note">Each point is the average of <%= @history.period.step.inspect %>. Times are in <%= Time.zone.tzinfo.name %>.</p>
+    <div class="charts">
+      <%= time_chart "CPU used", @history, { "Used" => @history.averages[:cpu] }, unit: :ratio %>
+      <%= time_chart "Memory used", @history, { "Used" => @history.averages[:memory] }, unit: :ratio %>
+      <%= time_chart "Load over 1 minute", @history, { "Load" => @history.averages[:load] }, unit: :number %>
+    </div>
+    <%= render "list", title: "Disks", history: @history, group: :disks, names: [ "Used" ], unit: :ratio, order: "fullest" %>
+    <%= render "list", title: "Network", history: @history, group: :network, names: %w[Received Sent], unit: :rate, order: "busiest" %>
+    <%= render "list", title: "Disk I/O", history: @history, group: :io, names: %w[Read Written], unit: :rate, order: "busiest" %>
+  </div>
+<% end %>

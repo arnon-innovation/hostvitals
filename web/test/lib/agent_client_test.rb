@@ -70,6 +70,7 @@ class AgentClientTest < ActiveSupport::TestCase
   test "every problem has a text" do
     source = Rails.root.join("lib/agent_client.rb").read + Rails.root.join("app/models/server.rb").read
     used = source.scan(/Error, :(\w+)|then :(\w+)|else :(\w+)/).flatten.compact.uniq
+    used << "not_read" # not a problem of the agent: Server#state
     assert_equal I18n.t("agent_problems").keys.map(&:to_s).sort, used.sort
   end
 
