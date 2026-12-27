@@ -93,6 +93,29 @@ class AgentsTest < ActionDispatch::IntegrationTest
     assert_equal [ 1, 2 ], servers.map { |server| server.readings.count }
   end
 
+  test "real agent: one email when it stops, one when it is back, and one for each full disk" do
+    agent = start
+    server = add("web-1", agent[:url], agent[:token])
+    emails = -> { ActionMailer::Base.deliveries.map(&:subject).tap { ActionMailer::Base.deliveries.clear } }
+    read = ->(_ = 0) { perform_enqueued_jobs { ReadServersJob.perform_later } }
+    read.call
+    emails.call
+
+    stop(agent)
+    5.times(&read)
+    assert_equal [ "web-1 cannot be read" ], emails.call
+    run_agent(agent)
+    2.times(&read)
+    assert_equal [ "web-1 can be read again" ], emails.call
+
+    disks = server.reload.latest_reading.disks
+    assert_not_empty disks
+    stub_const(Alert, :DISK_FINE, 0) do
+      stub_const(Alert, :DISK_FULL, disks.pluck("usedRatio").min) { 2.times(&read) }
+    end
+    assert_equal disks.map { |disk| "web-1: the disk #{disk["mount"]} is almost full" }.sort, emails.call.sort
+  end
+
   test "real agent: a wrong token" do
     server = accounts.servers.new(name: "x", url: start[:url], token: "wrong")
     assert_not server.connect_and_save

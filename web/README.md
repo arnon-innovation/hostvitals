@@ -9,7 +9,9 @@ Shows the state of your Linux servers in a browser. It started in 2014 as Magnif
 | Reports | A summary of 24 hours, 7 days or 30 days, laid out for printing or saving as PDF |
 | Setting | Your servers and your account. Administrators also add accounts here |
 
-**The alerts and the cleaning up of old values come in the next steps**, so do not use it on a public server yet.
+It sends an email when a server cannot be read 3 times in a row, or when a disk is 80% full, and keeps the values for 30 days.
+
+**The Docker image and the installation guide come in the next step**, so do not use it on a public server yet.
 
 ## Try it
 
@@ -65,6 +67,15 @@ Every minute [Solid Queue](https://github.com/rails/solid_queue) starts one job 
 
 The Index and Dashboard pages load again every minute. What is not known is shown as "No data" or as a gap in the chart, never as 0. Times are in the time zone of the browser.
 
+An alert is one email to the owner of the server when something starts, and one when it is over:
+
+- **Not read:** starts after 3 failures in a row, and ends with the next reading that works.
+- **Disk full:** starts at 80% and ends below 75%, for each disk on its own. The gap keeps a disk that stays around 80% from sending an email every minute.
+
+What the agent does not know starts and ends nothing. If the mail server does not take an email, the app tries again for about 4 hours. When this app itself stops, nobody is told. Watch its address `/up` with something else. That shows whether the web server runs, but not whether `bin/jobs` does, if you run it separately.
+
+Every day at 3:00 UTC the app removes readings, and alerts that are over, when they are older than 30 days.
+
 Tokens are encrypted in the database. They are not in the log, and no page shows them.
 
 ## Settings
@@ -76,7 +87,7 @@ All of them are environment variables. No secret belongs in this repository.
 | `SECRET_KEY_BASE` | in production | Signs cookies and password links, and encrypts the tokens of the agents. Make one with `bin/rails secret` and keep a copy: if it changes, everyone has to type the tokens again. |
 | `DATABASE_URL` | in production | Address of the PostgreSQL database. |
 | `APP_HOST` | in production | Host name of this app, such as `status.example.com`. Other names are refused. |
-| `SMTP_URL` | for email | Such as `smtp://user:password@mail.example.com:587`. Without it, no email is sent. |
+| `SMTP_URL` | for email | Such as `smtp://user:password@mail.example.com:587`. The mail server must offer STARTTLS and have a trusted certificate, so port 465 does not work. Without `SMTP_URL`, no email is sent, so there are no alerts. |
 | `MAIL_FROM` | for email | Sender of the emails. |
 | `READ_IN_PUMA` | no | Set it to `1` to read the agents from the web server's own process. Without it, run `bin/jobs` next to the web server, or nothing is read. |
 

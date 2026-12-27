@@ -1,0 +1,6 @@
+The disk <%= @mount %> of <%= @name %> was <%= percent(@disk["usedRatio"]) %> full at <%= utc(@alert.started_at) %>.
+
+Available: <%= bytes(@disk["availableBytes"]) %> of <%= bytes(@disk["totalBytes"]) %>
+
+You get this email once, when a disk reaches <%= alert_percent(Alert::DISK_FULL) %>, and one more when it is below <%= alert_percent(Alert::DISK_FINE) %> again.
+<%= dashboard_url(server: @server.id) %>

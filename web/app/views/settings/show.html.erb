@@ -24,6 +24,15 @@
   <% end %>
 </section>
 
+<section aria-labelledby="alerts">
+  <h2 id="alerts">Alerts</h2>
+  <% if ActionMailer::Base.perform_deliveries %>
+    <p>An email goes to <%= current_account.email %> when a server cannot be read <%= Alert::FAILED_READS %> times in a row, and when a disk is <%= alert_percent(Alert::DISK_FULL) %> full. Another one follows when it is over.</p>
+  <% else %>
+    <p class="message problem">No alerts are sent, because this app cannot send email. Set SMTP_URL to change that.</p>
+  <% end %>
+</section>
+
 <section aria-labelledby="you">
   <h2 id="you">Your account</h2>
   <%= render "accounts/shared/errors", resource: @account %>

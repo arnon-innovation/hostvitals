@@ -48,7 +48,7 @@
     <thead><tr><th>Mounted at</th><th>Used</th><th>Used space</th><th>Available</th><th>Size</th><th>Device</th></tr></thead>
     <tbody>
       <% reading.disks.each do |disk| %>
-        <% full = disk["usedRatio"].to_f >= 0.8 %>
+        <% full = Alert.full?(disk) %>
         <tr>
           <th scope="row"><%= text(disk["mount"]) %></th>
           <td data-label="Used" class="ratio"><%= percent(disk["usedRatio"]) %><% if full %> <strong class="problem">Almost full</strong><% end %><%= bar(disk["usedRatio"], full:) %></td>

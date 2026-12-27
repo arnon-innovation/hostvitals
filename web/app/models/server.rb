@@ -3,7 +3,8 @@ class Server < ApplicationRecord
   LATE = 3.minutes
 
   belongs_to :account
-  has_many :readings # the database deletes them together with the server
+  has_many :readings # the database deletes them and the alerts together with the server
+  has_many :alerts
 
   encrypts :token
 
@@ -49,7 +50,10 @@ class Server < ApplicationRecord
   rescue AgentClient::Error => error
     with_lock do
       # Somebody may have changed the address while we were waiting for the old one.
-      update_columns(problem: error.problem, failed_reads: failed_reads + 1) if connection.nil? || connection_settings == connection
+      if connection.nil? || connection_settings == connection
+        update_columns(problem: error.problem, failed_reads: failed_reads + 1)
+        Alert.after_failure(self)
+      end
     end
   end
 
@@ -85,6 +89,7 @@ class Server < ApplicationRecord
     now = Time.current
     readings.create!(read_at: now, snapshot: reading.snapshot)
     update_columns(info: reading.info, last_read_at: now, problem: nil, failed_reads: 0)
+    Alert.after_reading(self, reading.snapshot["disks"])
   end
 
   def url_leads_to_an_agent

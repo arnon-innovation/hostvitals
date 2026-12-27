@@ -1,4 +1,5 @@
 class ApplicationMailer < ActionMailer::Base
-  default from: "from@example.com"
+  self.delivery_job = SendEmailJob
+  default from: -> { Devise.mailer_sender }
   layout "mailer"
 end

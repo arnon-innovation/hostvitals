@@ -12,7 +12,7 @@
       <span class="state <%= "problem" if @server.state %>"><%= server_state(@server) %></span>
     </div>
     <% if @reading.nil? %>
-      <section class="panel"><p>No values yet.</p></section>
+      <section class="panel"><p>There are no values of the last <%= RemoveOldValuesJob::KEEP.inspect %>.</p></section>
     <% else %>
       <% if @server.state %><p class="message problem">These are the last known values, from <%= time_ago(@server.last_read_at) %>.</p><% end %>
       <%= render "values", server: @server, reading: @reading %>

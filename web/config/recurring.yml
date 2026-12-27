@@ -2,6 +2,9 @@ default: &default
   read_servers:
     class: ReadServersJob
     schedule: every minute
+  remove_old_values:
+    class: RemoveOldValuesJob
+    schedule: every day at 3am UTC
 
 development:
   <<: *default

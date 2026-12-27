@@ -22,6 +22,17 @@ class SettingTest < ActionDispatch::IntegrationTest
     assert_equal [ "Ann", true ], [ @ann.reload.name, @ann.valid_password?(PASSWORD) ]
   end
 
+  test "says where alerts go, or that none can be sent" do
+    get setting_path
+    assert_select "section", /An email goes to ann@example.com when a server cannot be read 3 times in a row, and when a disk is 80% full/
+
+    ActionMailer::Base.perform_deliveries = false
+    get setting_path
+    assert_select ".problem", /No alerts are sent/
+  ensure
+    ActionMailer::Base.perform_deliveries = true
+  end
+
   test "needs the current password for every change" do
     [ "", "wrong password here" ].each do |current_password|
       change name: "Eve", email: "eve@example.com", password: NEW, password_confirmation: NEW, current_password: current_password

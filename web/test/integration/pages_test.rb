@@ -110,6 +110,17 @@ class PagesTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_account_session_path
   end
 
+  test "a server that was not read for so long that its values were removed" do
+    server = add_server state: { last_read_at: 31.days.ago, problem: "timeout", failed_reads: 9 }
+    server.readings.update_all(read_at: 31.days.ago)
+    RemoveOldValuesJob.perform_now
+    { root_path => "Not known now", dashboard_path => "There are no values of the last 30 days.", report_path => "No values were read in this period." }.each do |path, message|
+      get path
+      assert_response :success
+      assert_select "main", /#{message}/
+    end
+  end
+
   test "names of an agent are shown as text" do
     add_server disks: [ { mount: "<script>alert(1)</script>", usedRatio: 0.5 } ]
     [ root_path, dashboard_path, report_path ].each do |path|

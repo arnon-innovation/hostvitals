@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_000200) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_000300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -31,6 +31,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000200) do
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_accounts_on_email", unique: true
     t.index ["reset_password_token"], name: "index_accounts_on_reset_password_token", unique: true
+  end
+
+  create_table "alerts", force: :cascade do |t|
+    t.bigint "server_id", null: false
+    t.string "kind", null: false
+    t.string "mount"
+    t.datetime "started_at", null: false
+    t.datetime "ended_at"
+    t.index ["server_id"], name: "index_alerts_on_server_id"
   end
 
   create_table "readings", force: :cascade do |t|
@@ -205,6 +214,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_000200) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  add_foreign_key "alerts", "servers", on_delete: :cascade
   add_foreign_key "readings", "servers", on_delete: :cascade
   add_foreign_key "servers", "accounts"
   add_foreign_key "solid_queue_batch_executions", "solid_queue_batches", column: "batch_id", on_delete: :cascade
