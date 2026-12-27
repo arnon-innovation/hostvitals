@@ -15,8 +15,8 @@
 บนเซิร์ฟเวอร์สำหรับเว็บ:
 
 ```bash
-git clone https://github.com/arnon-innovation/magnifier.git
-cd magnifier/web/deploy
+git clone https://github.com/arnon-innovation/hostvitals.git
+cd hostvitals/web/deploy
 ```
 
 ## 2. ตั้งค่า
@@ -99,7 +99,7 @@ docker compose up -d --wait
 
 ## อัปเดต
 
-สำรองข้อมูลก่อน แล้วรันในโฟลเดอร์ `magnifier/web/deploy`:
+สำรองข้อมูลก่อน แล้วรันในโฟลเดอร์ `hostvitals/web/deploy`:
 
 ```bash
 git pull
@@ -120,7 +120,7 @@ docker compose up -d --build --wait app
 
 | สิ่งที่เห็น | วิธีแก้ |
 | --- | --- |
-| `is missing in .env` | ทำขั้นที่ 2 ใหม่ในโฟลเดอร์ `magnifier/web/deploy` |
+| `is missing in .env` | ทำขั้นที่ 2 ใหม่ในโฟลเดอร์ `hostvitals/web/deploy` |
 | `port is already allocated` หรือ `address already in use` | มีโปรแกรมอื่นใช้ port 80 หรือ 443 อยู่ ให้หยุดโปรแกรมนั้น หรือ[ใช้เป็น proxy](#ใช้-proxy-ของคุณเอง) |
 | browser บอกว่าการเชื่อมต่อไม่ปลอดภัย | สร้างใบรับรองไม่สำเร็จ ให้ตรวจว่าชื่อโดเมนชี้มายังเซิร์ฟเวอร์นี้ และ port 80 กับ 443 เปิดอยู่ แล้วดู `docker compose logs https` |
 | `Blocked hosts` หรือหน้าว่างที่เป็น error 403 | ชื่อที่ใช้ใน browser ไม่ตรงกับ `APP_HOST` |

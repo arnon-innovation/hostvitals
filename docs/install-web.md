@@ -15,8 +15,8 @@ You need:
 On the server for the web app:
 
 ```bash
-git clone https://github.com/arnon-innovation/magnifier.git
-cd magnifier/web/deploy
+git clone https://github.com/arnon-innovation/hostvitals.git
+cd hostvitals/web/deploy
 ```
 
 ## 2. Choose the settings
@@ -99,7 +99,7 @@ docker compose up -d --wait
 
 ## Update
 
-Make a backup first. Then, in the folder `magnifier/web/deploy`:
+Make a backup first. Then, in the folder `hostvitals/web/deploy`:
 
 ```bash
 git pull
@@ -120,7 +120,7 @@ Then send `https://status.example.com` to `http://127.0.0.1:3000`. The proxy mus
 
 | You see | What to do |
 | --- | --- |
-| `is missing in .env` | Do step 2 again, in the folder `magnifier/web/deploy`. |
+| `is missing in .env` | Do step 2 again, in the folder `hostvitals/web/deploy`. |
 | `port is already allocated` or `address already in use` | Another program uses port 80 or 443. Stop it, or [use it as the proxy](#use-your-own-proxy). |
 | The browser says that the connection is not secure | The certificate could not be made. Check that the domain name leads to this server and that ports 80 and 443 are open, and read `docker compose logs https`. |
 | `Blocked hosts` or an empty page with error 403 | The name in the browser is not the one in `APP_HOST`. |

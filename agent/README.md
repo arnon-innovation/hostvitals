@@ -8,7 +8,7 @@ Made for Ubuntu 22.04 and 24.04 and Debian 12 and 13, on x86-64 and ARM64.
 
 For a first try, follow [Get started](../docs/get-started.md).
 
-Download the agent, `SHA256SUMS` and `SHA256SUMS.sig` from the [0.1.0 release](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0), and [release-key.pub](../release-key.pub) from this repository. Check that the release was signed with that key, and that the download is complete:
+Download the agent, `SHA256SUMS` and `SHA256SUMS.sig` from the [0.1.0 release](https://github.com/arnon-innovation/hostvitals/releases/tag/v0.1.0), and [release-key.pub](../release-key.pub) from this repository. Check that the release was signed with that key, and that the download is complete:
 
 ```bash
 ssh-keygen -Y verify -f release-key.pub -I hostvitals -n hostvitals-agent -s SHA256SUMS.sig < SHA256SUMS

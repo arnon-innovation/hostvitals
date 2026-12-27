@@ -24,7 +24,7 @@ const server = new HostvitalsClient({ url: "https://web-1.example.com:9443", tok
 const { cpu, memory, disks } = await server.snapshot();
 ```
 
-> **สถานะ:** [0.1.0](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0) เป็นเวอร์ชันแรกของ agent และ SDK ก่อนถึง 1.0 เวอร์ชันใหม่อาจเปลี่ยน API ได้ ส่วน SDK ยังไม่อยู่บน npm ให้ติดตั้งจากไฟล์ของเวอร์ชันนี้ เว็บยังไม่ได้ออกเป็นเวอร์ชัน คู่มือจึงให้ build จาก repo นี้
+> **สถานะ:** [0.1.0](https://github.com/arnon-innovation/hostvitals/releases/tag/v0.1.0) เป็นเวอร์ชันแรกของ agent และ SDK ก่อนถึง 1.0 เวอร์ชันใหม่อาจเปลี่ยน API ได้ ส่วน SDK ยังไม่อยู่บน npm ให้ติดตั้งจากไฟล์ของเวอร์ชันนี้ เว็บยังไม่ได้ออกเป็นเวอร์ชัน คู่มือจึงให้ build จาก repo นี้
 
 โครงการนี้เริ่มในปี 2014 ในชื่อ Magnifier ซึ่งเป็นแอป Rails และเว็บนี้พัฒนาต่อจากแอปนั้น
 

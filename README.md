@@ -24,7 +24,7 @@ const server = new HostvitalsClient({ url: "https://web-1.example.com:9443", tok
 const { cpu, memory, disks } = await server.snapshot();
 ```
 
-> **Status:** [0.1.0](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0) is the first version of the agent and the SDK. Until 1.0, a new version may change the API. The SDK is not on npm yet, so install it from the release file. The web app is not part of a release: its guide builds it from this repository.
+> **Status:** [0.1.0](https://github.com/arnon-innovation/hostvitals/releases/tag/v0.1.0) is the first version of the agent and the SDK. Until 1.0, a new version may change the API. The SDK is not on npm yet, so install it from the release file. The web app is not part of a release: its guide builds it from this repository.
 
 The project started in 2014 as Magnifier, a Rails app. The web app continues it.
 
