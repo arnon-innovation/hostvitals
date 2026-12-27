@@ -1,0 +1,55 @@
+# For development and tests only. Nothing here is meant for a public server.
+name: hostvitals-web
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      # No password: the database has no published port, so only "app" can reach it.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - db:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -U postgres -h 127.0.0.1
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s
+
+  app:
+    build:
+      dockerfile_inline: |
+        FROM ruby:4.0-slim-trixie
+        RUN apt-get update && apt-get install -y --no-install-recommends build-essential git libpq-dev libyaml-dev && rm -rf /var/lib/apt/lists/*
+        WORKDIR /app
+    command: sh -c "bundle install && bin/rails db:prepare && rm -f tmp/pids/server.pid && exec bin/rails server -b 0.0.0.0"
+    environment:
+      DATABASE_HOST: db
+      BUNDLE_PATH: /bundle
+      READ_IN_PUMA: 1
+    ports:
+      - 127.0.0.1:3000:3000
+    volumes:
+      - .:/app
+      - bundle:/bundle
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # A stand-in for an agent: docker compose --profile mock up
+  # It shares the network of "app", so its address there is http://127.0.0.1:9443. The token is mock-token.
+  mock:
+    profiles: [mock]
+    image: node:24-alpine
+    command: node mock-agent/cli.js
+    working_dir: /repo
+    init: true
+    network_mode: service:app
+    volumes:
+      - ./mock-agent:/repo/mock-agent:ro
+      - ./api:/repo/api:ro
+      - ./package.json:/repo/package.json:ro
+      - ./node_modules:/repo/node_modules:ro
+
+volumes:
+  db:
+  bundle:

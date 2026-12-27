@@ -1,49 +1,20 @@
+# There is no sign-up: an administrator adds the accounts, and gives each person a link for choosing a password.
 class AccountsController < ApplicationController
-  before_action :authenticate_account!
-  before_filter :verify_account!
-  skip_before_filter :verify_authenticity_token, :only => [:setting_update, :setting_ip_create, :setting_ip_delete]
+  before_action :only_administrators
 
-  def index
-    @account = current_account
-
-    respond_to do |format|
-      format.html
-      format.json
+  def create
+    account, token = Account.invite(params.expect(account: [ :email ])[:email])
+    if token
+      flash[:invitation] = { "email" => account.email, "link" => edit_account_password_url(reset_password_token: token) }
+      redirect_to setting_path, status: :see_other
+    else
+      redirect_to setting_path, status: :see_other, alert: account.errors.full_messages.to_sentence
     end
   end
 
-  def show
-    @account = current_account
+  private
 
-    respond_to do |format|
-      format.html { redirect_to account_index_path(current_account.name) }
-      format.json
-    end
-  end
-
-  def setting
-    @account = current_account
-    respond_to do |format|
-      format.html
-      format.json
-    end
-  end
-
-  def setting_update
-    current_account.update(name: params[:name], email: params[:email]) unless params[:name].nil?
-    render json: :success
-  end
-
-  def setting_ip_create
-    unless params[:ip].nil?
-      Account.find(current_account.id).servers.create(ip_address: params[:ip])
-      EasyWorker.perform_async Server.last.id
-    end
-    render json: :success
-  end
-
-  def setting_ip_delete
-    Account.find(current_account.id).servers.where(ip_address: params[:ip]).destroy_all unless params[:ip].nil?
-    render json: :success
+  def only_administrators
+    raise ActiveRecord::RecordNotFound unless current_account.admin?
   end
 end

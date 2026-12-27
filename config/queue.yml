@@ -1,0 +1,18 @@
+# Reading an agent is mostly waiting, at most 5 seconds. Ten threads read 120 agents a minute even if none of them answers.
+default: &default
+  dispatchers:
+    - polling_interval: 1
+      batch_size: 500
+  workers:
+    - queues: "*"
+      threads: 10
+      polling_interval: 0.5
+
+development:
+  <<: *default
+
+test:
+  <<: *default
+
+production:
+  <<: *default

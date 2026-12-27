@@ -1,0 +1,5 @@
+The disk <%= @mount %> of <%= @name %> was <%= percent(@disk["usedRatio"]) %> full at <%= utc(@alert.ended_at) %>.
+
+Available: <%= bytes(@disk["availableBytes"]) %> of <%= bytes(@disk["totalBytes"]) %>
+It was almost full since <%= utc(@alert.started_at) %>.
+<%= dashboard_url(server: @server.id) %>

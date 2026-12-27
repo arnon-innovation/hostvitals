@@ -1,14 +1,45 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>Magnifier</title>
+    <meta charset="utf-8">
+    <title><%= page_title %></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tags %>
-
-    <%= stylesheet_link_tag    'application', media: 'all', 'data-turbolinks-track': 'reload' %>
-    <%= javascript_include_tag 'application', 'data-turbolinks-track': 'reload' %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <%= yield :head %>
   </head>
-
-  <body>
-    <%= yield %>
-  </body>
+  <% if account_signed_in? %>
+    <body>
+      <header class="top">
+        <%= link_to "Hostvitals", root_path, class: "brand" %>
+        <div class="who">
+          <span><%= current_account.name.presence || current_account.email %></span>
+          <%= button_to "Sign out", destroy_account_session_path, method: :delete, class: "quiet" %>
+        </div>
+      </header>
+      <div class="frame">
+        <nav aria-label="Main">
+          <% { "Index" => root_path, "Dashboard" => dashboard_path, "Reports" => report_path, "Setting" => setting_path }.each do |name, path| %>
+            <%= link_to name, path, aria: { current: ("page" if request.path == path) } %>
+          <% end %>
+        </nav>
+        <main>
+          <p class="message problem" role="alert" data-offline hidden>This page cannot reach the web app. The values may be old.</p>
+          <%= render "layouts/messages" %>
+          <%= yield %>
+        </main>
+      </div>
+    </body>
+  <% else %>
+    <body class="auth">
+      <main class="card">
+        <p class="brand">Hostvitals</p>
+        <%= render "layouts/messages" %>
+        <%= yield %>
+      </main>
+    </body>
+  <% end %>
 </html>

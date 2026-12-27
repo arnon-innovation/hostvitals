@@ -1,0 +1,25 @@
+<%= render "accounts/shared/errors", resource: server %>
+<%= form_with model: server, class: "settings" do |f| %>
+  <%= f.label :name %>
+  <%= f.text_field :name, required: true, maxlength: 100, autofocus: server.new_record?, autocomplete: "off" %>
+
+  <%= f.label :url, "Address" %>
+  <%= f.text_field :url, required: true, maxlength: 500, placeholder: "https://web-1.example.com:9443", inputmode: "url", autocomplete: "off", autocapitalize: "off", spellcheck: false, aria: { describedby: "url_help" } %>
+  <small id="url_help">Where the agent accepts connections. It must start with <code>https://</code>.</small>
+
+  <%= f.label :token %>
+  <%= f.password_field :token, required: server.new_record?, autocomplete: "off", aria: { describedby: "token_help" } %>
+  <small id="token_help">
+    <% if server.persisted? %>
+      Leave it empty to keep the saved token. Type it again when you change the address.
+    <% else %>
+      Show it on the server with <code>sudo cat /etc/hostvitals-agent/tokens</code>. It is stored encrypted and never shown again.
+    <% end %>
+  </small>
+
+  <%= f.label :certificate, "Certificate (only if you made it yourself)" %>
+  <%= f.text_area :certificate, rows: 6, spellcheck: false, placeholder: "-----BEGIN CERTIFICATE-----", aria: { describedby: "certificate_help" } %>
+  <small id="certificate_help">Show it on the server with <code>sudo cat /etc/hostvitals-agent/tls.crt</code>.</small>
+
+  <%= f.submit server.persisted? ? "Save" : "Add server", data: { turbo_submits_with: "Connecting…" } %>
+<% end %>

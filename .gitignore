@@ -1,0 +1,15 @@
+node_modules/
+agent/dist/
+sdk/dist/
+sdk/LICENSE
+sdk/.e2e/
+*.tgz
+/.bundle
+/log/*
+/tmp/*
+/public/assets
+/config/*.key
+/.env*
+/deploy/.env
+/deploy/*.dump
+/deploy/compose.override.yaml

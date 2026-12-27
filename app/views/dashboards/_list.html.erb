@@ -1,0 +1,12 @@
+<%# locals: (title:, history:, group:, names:, unit:, order:) -%>
+<% most = 4 %>
+<% found = history.list(group) %>
+<% if found.any? %>
+  <h3><%= title %></h3>
+  <% if found.size > most %><p class="note">The <%= most %> <%= order %> of <%= found.size %>.</p><% end %>
+  <div class="charts">
+    <% found.first(most).each do |name, values| %>
+      <%= time_chart name, history, names.zip(values).to_h, unit: %>
+    <% end %>
+  </div>
+<% end %>
