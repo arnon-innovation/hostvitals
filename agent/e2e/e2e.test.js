@@ -201,8 +201,9 @@ describe("agent", { concurrency: 2 }, () => {
         const open = (scheme) => curl("/v1/info", { base: `${scheme}://${address}:9443`, options: "--cacert /etc/hostvitals-agent/tls.crt" });
         await assert.rejects(open("http"), "the default must not accept other machines");
 
-        await sh("sed -i 's/^listen.*/listen = 0.0.0.0:9443/' /etc/hostvitals-agent/config; systemctl restart hostvitals-agent");
-        await until("the service to give up", async () => (await sh("systemctl is-active hostvitals-agent || true")) === "failed");
+        await sh("sed -i 's/^listen.*/listen = 0.0.0.0:9443/' /etc/hostvitals-agent/config");
+        await fails("systemctl restart hostvitals-agent"); // it says so at once, and does not keep trying
+        assert.equal(await sh("systemctl is-active hostvitals-agent || true"), "failed");
         assert.match(await sh("journalctl -u hostvitals-agent -o cat --no-pager | tail -5"), /tls-cert and tls-key are required/);
 
         await sh("sed -i 's/^#allow-insecure/allow-insecure/' /etc/hostvitals-agent/config; systemctl reset-failed hostvitals-agent; systemctl restart hostvitals-agent");
