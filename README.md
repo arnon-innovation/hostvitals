@@ -15,7 +15,7 @@ A small **agent** runs on each server and answers over HTTP. The **SDK** reads i
 
 It reports only current values. For history, graphs and alerts, use a monitoring system such as Prometheus or Netdata.
 
-> **Status:** 0.1.0 is built and tested, but not published yet.
+> **Status:** [0.1.0](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0) is the first version. Until 1.0, a new version may change the API. The SDK is not on npm yet, so install it from the release file.
 
 **[Get started in 5 minutes](docs/get-started.md)**
 

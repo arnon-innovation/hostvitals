@@ -8,7 +8,7 @@
 
 - เซิร์ฟเวอร์ Ubuntu 22.04, 24.04 หรือ Debian 12, 13 ที่คุณใช้ `sudo` ได้
 - Node.js 24 ขึ้นไป จะอยู่บนเซิร์ฟเวอร์หรือบนคอมพิวเตอร์ของคุณก็ได้
-- ไฟล์ของเวอร์ชัน 0.1.0 ได้แก่ `SHA256SUMS`, `hostvitals-sdk-0.1.0.tgz` และไฟล์ `hostvitals-agent` ที่ตรงกับเซิร์ฟเวอร์ของคุณ คือ `amd64` สำหรับ CPU ของ Intel และ AMD หรือ `arm64` สำหรับ ARM
+- ไฟล์จากหน้า[เวอร์ชัน 0.1.0](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0) ได้แก่ `SHA256SUMS`, `hostvitals-sdk-0.1.0.tgz` และไฟล์ `hostvitals-agent` ที่ตรงกับเซิร์ฟเวอร์ของคุณ คือ `amd64` สำหรับ CPU ของ Intel และ AMD หรือ `arm64` สำหรับ ARM
 
 ## 1. ติดตั้ง agent
 

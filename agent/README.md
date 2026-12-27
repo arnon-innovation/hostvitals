@@ -8,13 +8,14 @@ Made for Ubuntu 22.04 and 24.04 and Debian 12 and 13, on x86-64 and ARM64.
 
 For a first try, follow [Get started](../docs/get-started.md).
 
-No release has been published yet. [Build one](#develop) first. In a published release, check the download before you unpack it:
+Download the agent, `SHA256SUMS` and `SHA256SUMS.sig` from the [0.1.0 release](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0), and [release-key.pub](../release-key.pub) from this repository. Check that the release was signed with that key, and that the download is complete:
 
 ```bash
+ssh-keygen -Y verify -f release-key.pub -I hostvitals -n hostvitals-agent -s SHA256SUMS.sig < SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 
-`SHA256SUMS.sig` is the signature of that file. How to check it will be added when the first release has a signing key.
+The first command must say `Good "hostvitals-agent" signature`, and the second `OK`.
 
 Then, with your version and processor in the file name:
 

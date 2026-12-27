@@ -8,7 +8,7 @@ You need:
 
 - a server with Ubuntu 22.04 or 24.04, or Debian 12 or 13, where you can use `sudo`
 - Node.js 24 or later, on the server or on your own computer
-- the files of the 0.1.0 release: `SHA256SUMS`, `hostvitals-sdk-0.1.0.tgz`, and the `hostvitals-agent` file for your server: `amd64` for Intel and AMD processors, `arm64` for ARM
+- these files from the [0.1.0 release](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0): `SHA256SUMS`, `hostvitals-sdk-0.1.0.tgz`, and the `hostvitals-agent` file for your server: `amd64` for Intel and AMD processors, `arm64` for ARM
 
 ## 1. Install the agent
 

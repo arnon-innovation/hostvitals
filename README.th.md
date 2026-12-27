@@ -15,7 +15,7 @@ const { cpu, memory, disks } = await server.snapshot();
 
 ระบบนี้ให้เฉพาะค่าปัจจุบัน ถ้าต้องการประวัติ กราฟ และการแจ้งเตือน ให้ใช้ระบบ monitoring เช่น Prometheus หรือ Netdata
 
-> **สถานะ:** เวอร์ชัน 0.1.0 สร้างและทดสอบแล้ว แต่ยังไม่เผยแพร่
+> **สถานะ:** [0.1.0](https://github.com/arnon-innovation/magnifier/releases/tag/v0.1.0) เป็นเวอร์ชันแรก ก่อนถึง 1.0 เวอร์ชันใหม่อาจเปลี่ยน API ได้ ส่วน SDK ยังไม่อยู่บน npm ให้ติดตั้งจากไฟล์ของเวอร์ชันนี้
 
 **[เริ่มต้นใช้งานใน 5 นาที](docs/get-started.th.md)**
 
